@@ -1,0 +1,4 @@
+Dataset,Relationship_Columns
+dft-road-casualty-statistics-casualty-last-5-years,"collision_index, vehicle_reference, casualty_reference"
+dft-road-casualty-statistics-collision-last-5-years,collision_index
+dft-road-casualty-statistics-vehicle-last-5-years,"collision_index, vehicle_reference"

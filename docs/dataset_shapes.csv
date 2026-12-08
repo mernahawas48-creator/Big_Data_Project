@@ -1,0 +1,4 @@
+Dataset,Rows,Columns,Size_MB
+dft-road-casualty-statistics-casualty-last-5-years,652821,24,51.2
+dft-road-casualty-statistics-collision-last-5-years,513801,44,93.14
+dft-road-casualty-statistics-vehicle-last-5-years,937265,32,98.86

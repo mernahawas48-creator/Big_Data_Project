@@ -1,0 +1,4 @@
+Dataset,Key_Columns,Total_Rows,Repeated_Key_Rows,Rows_With_Null_Key
+dft-road-casualty-statistics-casualty-last-5-years,"collision_index, casualty_reference",652821,0,0
+dft-road-casualty-statistics-collision-last-5-years,collision_index,513801,0,0
+dft-road-casualty-statistics-vehicle-last-5-years,"collision_index, vehicle_reference",937265,0,0

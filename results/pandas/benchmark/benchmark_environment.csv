@@ -1,0 +1,2 @@
+Operating_System,Processor,Logical_CPU_Count,Python_Version,Pandas_Version,Input_Storage,Output_Storage
+Windows-11-10.0.26200-SP0,"Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",12,3.13.14,3.1.0,Local file system,Local file system

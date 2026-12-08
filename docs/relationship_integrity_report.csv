@@ -1,0 +1,3 @@
+Dataset,Total_Rows,Matched_Rows,Unmatched_Rows,Missing_Keys,Match_Rate_Percent
+Vehicles,937265,937265,0,0,100.0
+Casualties,652821,652821,0,0,100.0

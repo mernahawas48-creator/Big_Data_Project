@@ -1,0 +1,8 @@
+/data/
+/scripts/pandas_benchmark.py
+/results/pandas/pandas_result_*.csv
+/results/pandas/pandas_timings.csv
+/results/pandas/pandas_performance_summary.csv
+/results/pandas/benchmark/T[1-4]_full.csv
+.ipynb_checkpoints/
+__pycache__/
