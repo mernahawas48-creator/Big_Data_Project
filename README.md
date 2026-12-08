@@ -16,8 +16,14 @@ The project uses the **UK Road Safety Data – Latest 5 Years**, consisting of t
 
 **Total Dataset Size:** 253.8 MB
 
+### Dataset Source
+
+**Source:** UK Department for Transport (GOV.UK)
+
+**Official Dataset:** [Road Safety Open Data](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data)
+
 ### Dataset Access
 
-The raw CSV files are available on Google Drive:
+The raw CSV files used in this project are available on Google Drive:
 
 [Download Raw Datasets](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing)
