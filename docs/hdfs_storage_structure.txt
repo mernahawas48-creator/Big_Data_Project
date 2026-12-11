@@ -1,0 +1,16 @@
+HDFS storage structure  (2026-12-12)
+
+$ hdfs dfs -ls -R -h /member4
+drwxr-xr-x   - pc supergroup          0 2026-12-12 00:14 /member4/input
+-rw-r--r--   1 pc supergroup     18.2 M 2026-12-12 00:14 /member4/input/collisions_100000.csv
+-rw-r--r--   1 pc supergroup     45.6 M 2026-12-12 00:14 /member4/input/collisions_250000.csv
+-rw-r--r--   1 pc supergroup     93.1 M 2026-12-12 00:14 /member4/input/collisions_full.csv
+drwxr-xr-x   - pc supergroup          0 2026-12-12 00:11 /member4/output
+drwxr-xr-x   - pc supergroup          0 2026-12-12 00:11 /member4/output/T1_combiner_100000_runsmoke
+-rw-r--r--   1 pc supergroup          0 2026-12-12 00:11 /member4/output/T1_combiner_100000_runsmoke/_SUCCESS
+-rw-r--r--   1 pc supergroup        530 2026-12-12 00:11 /member4/output/T1_combiner_100000_runsmoke/part-00000
+
+$ hdfs dfs -du -h /member4/input
+18.2 M  18.2 M  /member4/input/collisions_100000.csv
+45.6 M  45.6 M  /member4/input/collisions_250000.csv
+93.1 M  93.1 M  /member4/input/collisions_full.csv
