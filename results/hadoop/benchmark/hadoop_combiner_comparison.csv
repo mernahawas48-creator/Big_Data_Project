@@ -1,0 +1,3 @@
+Variant,Execution_Time_Seconds,Map_Output_Records,Combine_Input_Records,Combine_Output_Records,Reduce_Input_Records,Reduce_Shuffle_Bytes
+With combiner,59.05566750000071,513798,513798,180,180,2952
+Without combiner,60.991427199998725,513798,0,0,513798,7193184

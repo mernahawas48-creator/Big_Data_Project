@@ -1,0 +1,2 @@
+Operating_System,Processor,Logical_CPU_Count,Python_Version,Spark_Version,Spark_Master,Spark_Startup_Seconds,Input_Storage,Output_Storage
+Windows-10-10.0.18363-SP0,"Intel64 Family 6 Model 69 Stepping 1, GenuineIntel",4,3.10.11,3.5.5,local[*],24.65,Local file system,Local file system

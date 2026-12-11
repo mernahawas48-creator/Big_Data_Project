@@ -1,0 +1,2 @@
+Operating_System,Processor,Logical_CPU_Count,Python_Version,Hadoop_Version,Java_Version,Streaming_Jar,Mapper_Command,Combiner_Command,Reducer_Command,Reduce_Tasks,Input_Storage,Output_Storage
+Windows-10-10.0.18363-SP0,"Intel64 Family 6 Model 69 Stepping 1, GenuineIntel",4,3.12.4,Hadoop 3.2.4,"java version ""1.8.0_411""",hadoop-streaming-3.2.4.jar,python mapper.py,python reducer.py,python reducer.py,1,HDFS,HDFS
