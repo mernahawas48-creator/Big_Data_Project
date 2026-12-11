@@ -1,0 +1,46 @@
+2026-12-12 00:00:28  T1 Hadoop Streaming benchmark started
+2026-12-12 00:00:28  Project root: C:\Users\pc\Desktop\College\Semester_5\Big_Data_Analytics_Project\UK-Road-Safety-Analytics
+2026-12-12 00:00:28  Streaming jar: C:\hadoop\share\hadoop\tools\lib\hadoop-streaming-3.2.4.jar
+2026-12-12 00:00:28  Mapper command: 'python mapper.py' | combiner/reducer: 'python reducer.py' | reducers: 1
+2026-12-12 00:00:43  Local test (100000): map output=99,998 records -> after combiner=37 -> final groups=37
+2026-12-12 00:00:43  Mapper counters: reporter:counter:T1,ValidRecords,99998, reporter:counter:T1,ExcludedRecords,2
+2026-12-12 00:00:43  Local test passed: identical to the Pandas result
+2026-12-12 00:00:47  Hadoop: Hadoop 3.2.4
+2026-12-12 00:00:54  HDFS is reachable
+2026-12-12 00:00:55  Java: java version "1.8.0_411"
+2026-12-12 00:00:57  [100000] rows=100,000 | size=19,116,964 B | SHA-256 MATCH
+2026-12-12 00:00:58  [250000] rows=250,000 | size=47,815,198 B | SHA-256 MATCH
+2026-12-12 00:00:59  [  full] rows=513,801 | size=97,669,586 B | SHA-256 MATCH
+2026-12-12 00:01:20  [100000] uploaded to HDFS: /member4/input/collisions_100000.csv (19,116,964 B, identical size to the local file)
+2026-12-12 00:01:32  [250000] uploaded to HDFS: /member4/input/collisions_250000.csv (47,815,198 B, identical size to the local file)
+2026-12-12 00:01:48  [  full] uploaded to HDFS: /member4/input/collisions_full.csv (97,669,586 B, identical size to the local file)
+2026-12-12 00:13:37  Local test (100000): map output=99,998 records -> after combiner=37 -> final groups=37
+2026-12-12 00:13:37  Mapper counters: reporter:counter:T1,ValidRecords,99998, reporter:counter:T1,ExcludedRecords,2
+2026-12-12 00:13:37  Local test passed: identical to the Pandas result
+2026-12-12 00:13:42  Hadoop: Hadoop 3.2.4
+2026-12-12 00:13:47  HDFS is reachable
+2026-12-12 00:13:48  Java: java version "1.8.0_411"
+2026-12-12 00:13:50  [100000] rows=100,000 | size=19,116,964 B | SHA-256 MATCH
+2026-12-12 00:13:50  [250000] rows=250,000 | size=47,815,198 B | SHA-256 MATCH
+2026-12-12 00:13:51  [  full] rows=513,801 | size=97,669,586 B | SHA-256 MATCH
+2026-12-12 00:14:10  [100000] uploaded to HDFS: /member4/input/collisions_100000.csv (19,116,964 B, identical size to the local file)
+2026-12-12 00:14:19  [250000] uploaded to HDFS: /member4/input/collisions_250000.csv (47,815,198 B, identical size to the local file)
+2026-12-12 00:14:30  [  full] uploaded to HDFS: /member4/input/collisions_full.csv (97,669,586 B, identical size to the local file)
+2026-12-12 00:15:49  Smoke test (100000): 53.2 s | groups=37 | vs Pandas: Passed
+2026-12-12 00:15:49  Counters: Launched_map_tasks=2, Launched_reduce_tasks=1, Map_input_records=100,001, Map_output_records=99,998, Combine_input_records=99,998, Combine_output_records=73, Reduce_input_groups=37, Reduce_shuffle_bytes=1,192, Reduce_input_records=73, Reduce_output_records=37, ValidRecords=99,998, ExcludedRecords=2
+2026-12-12 00:16:14  [100000] 100,000 rows, 18.2 MiB
+2026-12-12 00:17:17  [100000] run 1/3:    53.20 s (job 44.7 s) | groups=37 | records=99,998 | vs Pandas: Passed
+2026-12-12 00:18:19  [100000] run 2/3:    52.44 s (job 44.9 s) | groups=37 | records=99,998 | vs Pandas: Passed
+2026-12-12 00:19:21  [100000] run 3/3:    52.06 s (job 43.9 s) | groups=37 | records=99,998 | vs Pandas: Passed
+2026-12-12 00:19:21  [250000] 250,000 rows, 45.6 MiB
+2026-12-12 00:20:25  [250000] run 1/3:    54.97 s (job 46.8 s) | groups=90 | records=249,997 | vs Pandas: Passed
+2026-12-12 00:21:29  [250000] run 2/3:    53.97 s (job 47.0 s) | groups=90 | records=249,997 | vs Pandas: Passed
+2026-12-12 00:22:36  [250000] run 3/3:    56.77 s (job 48.2 s) | groups=90 | records=249,997 | vs Pandas: Passed
+2026-12-12 00:22:36  [  full] 513,801 rows, 93.1 MiB
+2026-12-12 00:23:46  [  full] run 1/3:    59.06 s (job 51.2 s) | groups=90 | records=513,798 | vs Pandas: Passed
+2026-12-12 00:24:52  [  full] run 2/3:    56.26 s (job 49.1 s) | groups=90 | records=513,798 | vs Pandas: Passed
+2026-12-12 00:26:02  [  full] run 3/3:    60.79 s (job 52.9 s) | groups=90 | records=513,798 | vs Pandas: Passed
+2026-12-12 00:26:02  All runs matched the Pandas results
+2026-12-12 00:27:44  Saved: hadoop_timings, hadoop_performance_summary, hadoop_scalability, hadoop_validation, hadoop_counters, hadoop_environment
+2026-12-12 00:29:11  Combiner comparison saved: hadoop_combiner_comparison.csv
+2026-12-12 00:30:13  T1 Hadoop Streaming benchmark finished

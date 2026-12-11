@@ -1,0 +1,87 @@
+$ hadoop jar C:\hadoop\share\hadoop\tools\lib\hadoop-streaming-3.2.4.jar -D mapreduce.job.name=T1_combiner_250000_run3 -file ./scripts/hadoop/mapper.py -file ./scripts/hadoop/reducer.py -mapper python mapper.py -combiner python reducer.py -reducer python reducer.py -input /member4/input/collisions_250000.csv -output /member4/output/T1_combiner_250000_run3 -numReduceTasks 1
+
+2026-12-12 00:21:36,660 WARN streaming.StreamJob: -file option is deprecated, please use generic option -files instead.
+packageJobJar: [./scripts/hadoop/mapper.py, ./scripts/hadoop/reducer.py, /C:/Users/pc/AppData/Local/Temp/hadoop-unjar6488448331981087810/] [] C:\Users\pc\AppData\Local\Temp\streamjob1859440344624389553.jar tmpDir=null
+2026-12-12 00:21:39,318 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+2026-12-12 00:21:39,726 INFO client.RMProxy: Connecting to ResourceManager at /0.0.0.0:8032
+2026-12-12 00:21:41,046 INFO mapreduce.JobResourceUploader: Disabling Erasure Coding for path: /tmp/hadoop-yarn/staging/pc/.staging/job_1797025001334_0011
+2026-12-12 00:21:41,789 INFO mapred.FileInputFormat: Total input files to process : 1
+2026-12-12 00:21:41,891 INFO mapreduce.JobSubmitter: number of splits:2
+2026-12-12 00:21:42,134 INFO mapreduce.JobSubmitter: Submitting tokens for job: job_1797025001334_0011
+2026-12-12 00:21:42,139 INFO mapreduce.JobSubmitter: Executing with tokens: []
+2026-12-12 00:21:42,502 INFO conf.Configuration: resource-types.xml not found
+2026-12-12 00:21:42,502 INFO resource.ResourceUtils: Unable to find 'resource-types.xml'.
+2026-12-12 00:21:42,634 INFO impl.YarnClientImpl: Submitted application application_1797025001334_0011
+2026-12-12 00:21:42,707 INFO mapreduce.Job: The url to track the job: http://Oprekin-PC:8088/proxy/application_1797025001334_0011/
+2026-12-12 00:21:42,712 INFO mapreduce.Job: Running job: job_1797025001334_0011
+2026-12-12 00:22:01,033 INFO mapreduce.Job: Job job_1797025001334_0011 running in uber mode : false
+2026-12-12 00:22:01,034 INFO mapreduce.Job:  map 0% reduce 0%
+2026-12-12 00:22:16,716 INFO mapreduce.Job:  map 50% reduce 0%
+2026-12-12 00:22:17,726 INFO mapreduce.Job:  map 100% reduce 0%
+2026-12-12 00:22:26,836 INFO mapreduce.Job:  map 100% reduce 100%
+2026-12-12 00:22:30,874 INFO mapreduce.Job: Job job_1797025001334_0011 completed successfully
+2026-12-12 00:22:31,054 INFO mapreduce.Job: Counters: 56
+	File System Counters
+		FILE: Number of bytes read=2085
+		FILE: Number of bytes written=733613
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=47819512
+		HDFS: Number of bytes written=1302
+		HDFS: Number of read operations=11
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+	Job Counters 
+		Launched map tasks=2
+		Launched reduce tasks=1
+		Data-local map tasks=2
+		Total time spent by all maps in occupied slots (ms)=27635
+		Total time spent by all reduces in occupied slots (ms)=6923
+		Total time spent by all map tasks (ms)=27635
+		Total time spent by all reduce tasks (ms)=6923
+		Total vcore-milliseconds taken by all map tasks=27635
+		Total vcore-milliseconds taken by all reduce tasks=6923
+		Total megabyte-milliseconds taken by all map tasks=28298240
+		Total megabyte-milliseconds taken by all reduce tasks=7089152
+	Map-Reduce Framework
+		Map input records=250001
+		Map output records=249997
+		Map output bytes=2999964
+		Map output materialized bytes=2091
+		Input split bytes=218
+		Combine input records=249997
+		Combine output records=128
+		Reduce input groups=90
+		Reduce shuffle bytes=2091
+		Reduce input records=128
+		Reduce output records=90
+		Spilled Records=256
+		Shuffled Maps =2
+		Failed Shuffles=0
+		Merged Map outputs=2
+		GC time elapsed (ms)=315
+		CPU time spent (ms)=7243
+		Physical memory (bytes) snapshot=733949952
+		Virtual memory (bytes) snapshot=1066827776
+		Total committed heap usage (bytes)=575143936
+		Peak Map Physical memory (bytes)=281145344
+		Peak Map Virtual memory (bytes)=395247616
+		Peak Reduce Physical memory (bytes)=181129216
+		Peak Reduce Virtual memory (bytes)=295006208
+	Shuffle Errors
+		BAD_ID=0
+		CONNECTION=0
+		IO_ERROR=0
+		WRONG_LENGTH=0
+		WRONG_MAP=0
+		WRONG_REDUCE=0
+	T1
+		ExcludedRecords=3
+		ValidRecords=249997
+	File Input Format Counters 
+		Bytes Read=47819294
+	File Output Format Counters 
+		Bytes Written=1302
+2026-12-12 00:22:31,056 INFO streaming.StreamJob: Output directory: /member4/output/T1_combiner_250000_run3
