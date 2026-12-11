@@ -1,3 +1,4 @@
+/data/
 /scripts/pandas_benchmark.py
 /results/pandas/pandas_result_*.csv
 /results/pandas/pandas_timings.csv
