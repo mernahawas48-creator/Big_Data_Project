@@ -1,4 +1,3 @@
-/data/
 /scripts/pandas_benchmark.py
 /results/pandas/pandas_result_*.csv
 /results/pandas/pandas_timings.csv
@@ -6,3 +5,10 @@
 /results/pandas/benchmark/T[1-4]_full.csv
 .ipynb_checkpoints/
 __pycache__/
+
+# Spark / Hadoop write leftovers
+*.crc
+_SUCCESS
+spark-warehouse/
+metastore_db/
+derby.log
