@@ -1,8 +1,9 @@
-UK ROAD SAFETY - MAPPING DATASET
+# UK Road Safety – Mapping Dataset
 
-This dataset contains lookup mappings for the UK Road Safety project.
+This dataset contains lookup mappings for the UK Road Safety project. Each mapping turns an original numeric code from the raw data into a readable label.
 
-Contents:
+## Contents
+
 1. Road Type
 2. Weather Conditions
 3. Light Conditions
@@ -10,19 +11,27 @@ Contents:
 5. Vehicle Type
 6. Casualty Age Band
 
-Files:
-- all_mappings.csv: All mappings in one table.
-- road_type.csv
-- weather_conditions.csv
-- light_conditions.csv
-- road_surface_conditions.csv
-- vehicle_type.csv
-- casualty_age_band.csv
+## Files
 
-Columns:
-- mapping_name: Mapping category.
-- source_column: Original dataset column.
-- original_code: Original numerical code.
-- mapped_value: Corresponding readable label.
+| File | Description |
+|---|---|
+| `all_mappings.csv` | All mappings in one table |
+| `road_type.csv` | Road Type |
+| `weather_conditions.csv` | Weather Conditions |
+| `light_conditions.csv` | Light Conditions |
+| `road_surface_conditions.csv` | Road Surface Conditions |
+| `vehicle_type.csv` | Vehicle Type |
+| `casualty_age_band.csv` | Casualty Age Band |
 
-Total mapping entries: 63
+## Columns
+
+| Column | Description |
+|---|---|
+| `mapping_name` | Mapping category |
+| `source_column` | Original dataset column |
+| `original_code` | Original numerical code |
+| `mapped_value` | Corresponding readable label |
+
+## Summary
+
+Total mapping entries: **63**
