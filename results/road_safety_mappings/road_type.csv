@@ -1,0 +1,7 @@
+mapping_name,source_column,original_code,mapped_value
+Road Type,road_type,1,Roundabout
+Road Type,road_type,2,One way street
+Road Type,road_type,3,Dual carriageway
+Road Type,road_type,6,Single carriageway
+Road Type,road_type,7,Slip road
+Road Type,road_type,9,Unknown

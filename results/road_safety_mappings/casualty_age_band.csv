@@ -1,0 +1,13 @@
+mapping_name,source_column,original_code,mapped_value
+Casualty Age Band,age_band_of_casualty,-1,Unknown
+Casualty Age Band,age_band_of_casualty,1,0-5
+Casualty Age Band,age_band_of_casualty,2,6-10
+Casualty Age Band,age_band_of_casualty,3,11-15
+Casualty Age Band,age_band_of_casualty,4,16-20
+Casualty Age Band,age_band_of_casualty,5,21-25
+Casualty Age Band,age_band_of_casualty,6,26-35
+Casualty Age Band,age_band_of_casualty,7,36-45
+Casualty Age Band,age_band_of_casualty,8,46-55
+Casualty Age Band,age_band_of_casualty,9,56-65
+Casualty Age Band,age_band_of_casualty,10,66-75
+Casualty Age Band,age_band_of_casualty,11,76+

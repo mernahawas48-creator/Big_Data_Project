@@ -1,0 +1,11 @@
+mapping_name,source_column,original_code,mapped_value
+Weather Conditions,weather_conditions,1,Fine without high winds
+Weather Conditions,weather_conditions,2,Raining without high winds
+Weather Conditions,weather_conditions,3,Snowing without high winds
+Weather Conditions,weather_conditions,4,Fine with high winds
+Weather Conditions,weather_conditions,5,Raining with high winds
+Weather Conditions,weather_conditions,6,Snowing with high winds
+Weather Conditions,weather_conditions,7,Fog or mist
+Weather Conditions,weather_conditions,8,Other
+Weather Conditions,weather_conditions,9,Unknown
+Weather Conditions,weather_conditions,-1,Invalid code

@@ -1,0 +1,8 @@
+mapping_name,source_column,original_code,mapped_value
+Road Surface Conditions,road_surface_conditions,1,Dry
+Road Surface Conditions,road_surface_conditions,2,Wet / Damp
+Road Surface Conditions,road_surface_conditions,3,Snow
+Road Surface Conditions,road_surface_conditions,4,Frost / Ice
+Road Surface Conditions,road_surface_conditions,5,Flood
+Road Surface Conditions,road_surface_conditions,9,Unknown
+Road Surface Conditions,road_surface_conditions,-1,Invalid / Unmapped Code

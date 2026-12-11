@@ -1,0 +1,6 @@
+mapping_name,source_column,original_code,mapped_value
+Light Conditions,light_conditions,1,Daylight
+Light Conditions,light_conditions,4,Darkness - Street Lights Lit
+Light Conditions,light_conditions,5,Darkness - Street Lights Unlit
+Light Conditions,light_conditions,6,Darkness - No Street Lighting
+Light Conditions,light_conditions,7,Darkness - Street Lighting Unknown
