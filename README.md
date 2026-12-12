@@ -62,7 +62,7 @@ UK-Road-Safety-Analytics/
 │   ├── 07_pyspark_rdd.ipynb                PySpark RDD benchmark (T1)
 │   ├── 08_pyspark_dataframes.ipynb         PySpark DataFrame / Spark SQL benchmark
 │   ├── 09_benchmark_analysis.ipynb         Comparison of all four methods
-│   ├── 10_mllib_model1.ipynb               MLlib: features and model 1
+│   ├── 10_mllib_LogisticReg.ipynb          MLlib: features and model 1
 │   └── 11_mllib_model2_comparison.ipynb    MLlib: model 2 and comparison
 │
 ├── scripts/
