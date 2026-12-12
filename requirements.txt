@@ -1,0 +1,23 @@
+# Python libraries for the UK Road Safety Analytics project
+#
+#   pip install -r requirements.txt
+#
+# Also required, but not installable with pip:
+#   - Java (JDK) 8, 11 or 17        -> PySpark and Hadoop
+#   - Apache Hadoop 3.2.4 (HDFS + YARN), only for notebook 06_hadoop_mapreduce
+#
+# Python 3.10 or 3.11 is recommended for the PySpark notebooks.
+
+# --- Spark (04, 05, 07 and the later Spark notebooks) ---
+pyspark==3.5.5
+
+# --- Data processing and visualization (all notebooks) ---
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+
+# --- Running the notebooks ---
+jupyterlab>=4.0
+ipykernel>=6.0
+
+# Add any extra library used by your notebook below (e.g. MLlib needs nothing more than pyspark)

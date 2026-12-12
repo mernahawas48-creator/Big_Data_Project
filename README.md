@@ -83,3 +83,119 @@ UK-Road-Safety-Analytics/
     ├── hadoop/                       One log per job: T1_{combiner|nocombiner}_{scope}_run{n}.log
     └── spark/                        Spark logs
 ```
+
+## Requirements
+
+| Software | Version | Needed for |
+|---|---|---|
+| Python | 3.10 or 3.11 recommended (the Spark notebooks were run on 3.10, the Hadoop notebook on 3.12) | all notebooks |
+| Java (JDK) | 8, 11 or 17 (we used Java 8) | PySpark and Hadoop |
+| Apache Spark | installed by pip through `pyspark==3.5.5`, no separate installation | notebooks 04, 05, 07 and the later Spark notebooks |
+| Apache Hadoop | 3.2.4, single node (pseudo-distributed) with HDFS and YARN | notebook 06 only |
+| Windows only | `HADOOP_HOME` set, with `winutils.exe` in `%HADOOP_HOME%\bin` | Spark and Hadoop on Windows |
+
+The Python libraries are listed in [`requirements.txt`](requirements.txt).
+
+## Setup
+
+**1. Clone the repository and create a virtual environment**
+
+```bash
+git clone <repository-url>
+cd UK-Road-Safety-Analytics
+
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+# source .venv/bin/activate       # macOS / Linux
+
+pip install -r requirements.txt
+java -version                     # must print Java 8, 11 or 17
+```
+
+**2. Download the raw data.** Download the three CSV files from the [Google Drive folder](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing) and put them directly in `data/` (the folder is not tracked by Git):
+
+```
+data/dft-road-casualty-statistics-collision-last-5-years.csv
+data/dft-road-casualty-statistics-vehicle-last-5-years.csv
+data/dft-road-casualty-statistics-casualty-last-5-years.csv
+```
+
+**3. Create the benchmark subsets.** Run the subset-creation section of `notebooks/03_pandas_benchmark.ipynb`. It writes `data/benchmark/collisions_100000.csv` and `data/benchmark/collisions_250000.csv`, the first 100,000 and 250,000 rows of the collisions file. Notebooks 06 and 07 compare these files with `results/pandas/benchmark/benchmark_input_inventory.csv` (row counts and SHA-256) and log `MATCH` or `MISMATCH`, so every method is guaranteed to read the same data.
+
+**4. Open the notebooks from the project.** Start Jupyter from the repository root (`jupyter lab`). The notebooks use relative paths such as `../data`, so they must stay in the `notebooks/` folder.
+
+**5. Notebooks 04 and 05 (Kaggle paths).** These two notebooks were developed on Kaggle. To run them locally, change the paths in their configuration cells:
+
+| Notebook | Variable | Kaggle value | Local value |
+|---|---|---|---|
+| 04 | `COLLISIONS_PATH`, `VEHICLES_PATH`, `CASUALTIES_PATH` | `/kaggle/input/.../*.csv` | `../data/<file name>.csv` |
+| 04 | `OUTPUT_DIR` | `/kaggle/working/cleaned_road_safety` | `../data/cleaned_road_safety` |
+| 05 | `BASE_PATH` | `/kaggle/input/.../cleaned_road_safety` | `../data/cleaned_road_safety` |
+| 05 | `output_dir`, `zip_path` | `/kaggle/working/...` | `../results/road_safety_mappings/...` |
+
+Notebook 05 reads the cleaned Parquet files written by notebook 04, so run 04 first.
+
+## Run Order
+
+| # | Notebook | Needs | Produces |
+|---|---|---|---|
+| 01 | `01_dataset_profiling` | raw CSVs | profile reports in `docs/` |
+| 02 | `02_pandas_processing` | raw CSVs | `results/pandas/T1-T4_full.csv` |
+| 03 | `03_pandas_benchmark` | raw CSVs | benchmark subsets in `data/benchmark/`, `results/pandas/benchmark/` |
+| 04 | `04_data_cleaning` | raw CSVs | `data/cleaned_road_safety/` (Parquet) |
+| 05 | `05_eda_and_visualization` | cleaned Parquet from 04 | EDA charts, `results/road_safety_mappings/` |
+| 06 | `06_hadoop_mapreduce` | HDFS and YARN running, subsets from 03, `results/pandas/` | `results/hadoop/`, `logs/hadoop/`, `docs/hdfs_storage_structure.txt` |
+| 07 | `07_pyspark_rdd` | subsets from 03, `results/pandas/` | `results/rdd/`, `logs/spark/` |
+| 08-11 | DataFrame benchmark, benchmark analysis, MLlib | added by the other team members | `results/dataframe/`, `results/benchmark/`, `results/mllib/` |
+
+Notebooks 01-05 can be run in order. Notebooks 06 and 07 are independent of each other, but both validate their results against the Pandas results from notebooks 02 and 03.
+
+## Running the Hadoop Notebook (06)
+
+The notebook runs the Hadoop Streaming jobs itself, but it does not start Hadoop.
+
+1. Start HDFS and YARN (for example `start-dfs` and `start-yarn`) and check them in a terminal:
+   ```bash
+   hadoop version
+   hdfs dfs -ls /
+   ```
+2. Start Jupyter **from that same terminal**, so that `hadoop` and `hdfs` are on the `PATH`.
+3. Check the settings in the configuration cell of the notebook:
+
+   | Setting | Default | Meaning |
+   |---|---|---|
+   | `STREAMING_JAR` | `C:\hadoop\share\hadoop\tools\lib\hadoop-streaming-3.2.4.jar` | path of the Hadoop Streaming jar |
+   | `PYTHON_CMD` | `python` | command that runs Python on the Hadoop node (`python3` on Linux) |
+   | `HDFS_INPUT_DIR` / `HDFS_OUTPUT_DIR` | `/member4/input`, `/member4/output` | HDFS directories |
+   | `RUNS` | `3` | repetitions per input size |
+
+4. Run all cells. The notebook uploads the three inputs to HDFS, runs the job for 100k, 250k and the full file (3 runs each), validates every result against Pandas, and compares the job with and without the combiner. It runs about one minute per job.
+
+The mapper and reducer are in `scripts/hadoop/`. `reducer.py` is used as both the combiner and the reducer. Section 3 of the notebook tests them with plain Python pipes, so the logic can be checked without Hadoop.
+
+## Expected Results (Task T1)
+
+All methods must produce exactly the Pandas result. The notebooks stop with an error if they do not.
+
+| Input | Output groups | Valid records |
+|---|---|---|
+| `collisions_100000.csv` | 37 | 99,998 |
+| `collisions_250000.csv` | 90 | 249,997 |
+| full collisions file (513,801 rows) | 90 | 513,798 |
+
+Timings depend on the machine; the machine and software of every benchmark are recorded in `results/*/benchmark/*_environment.csv`.
+
+## Logs and Results
+
+- `logs/hadoop/` - one UTF-8 execution log per Hadoop job (`T1_{combiner|nocombiner}_{scope}_run{n}.log`) and the notebook log.
+- `logs/spark/` - execution log of the PySpark RDD notebook.
+- `results/<method>/benchmark/` - per-method `*_timings.csv`, `*_performance_summary.csv`, `*_scalability.csv`, `*_validation.csv` and `*_environment.csv`, in the same column layout for all methods.
+- `docs/hdfs_storage.md` - HDFS layout, commands and screenshots.
+
+## Troubleshooting
+
+- **`hadoop` is not recognized in the notebook:** Jupyter was not started from a terminal where Hadoop works. Restart Jupyter from that terminal.
+- **HDFS is not reachable:** start the NameNode and DataNode first (`start-dfs`).
+- **`Output directory ... already exists`:** Hadoop refuses to overwrite. Notebook 06 deletes the directory before each run; for manual runs use `hdfs dfs -rm -r -f -skipTrash <path>`.
+- **`SHA-256 MISMATCH`:** the input differs from the one used in the Pandas benchmark. Re-create the subsets with notebook 03 or download the raw file again.
+- **Spark cannot start on Windows:** check `JAVA_HOME`, `HADOOP_HOME` and `winutils.exe`; use Python 3.10 or 3.11 with `pyspark==3.5.5`.
