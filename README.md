@@ -94,7 +94,7 @@ UK-Road-Safety-Analytics/
 | Apache Hadoop | 3.2.4, single node (pseudo-distributed) with HDFS and YARN | notebook 06 only |
 | Windows only | `HADOOP_HOME` set, with `winutils.exe` in `%HADOOP_HOME%\bin` | Spark and Hadoop on Windows |
 
-The Python libraries are listed in [`requirements.txt`](requirements.txt).
+The Python libraries are listed in [requirements.txt](requirements.txt).
 
 ## Setup
 
