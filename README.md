@@ -47,7 +47,7 @@ repo/
 │   └── cleaned_road_safety/
 │       ├── collisions/              # Parquet
 │       ├── vehicles/                # Parquet
-│       └── casualties/               # Parquet
+│       └── casualties/              # Parquet
 ├── docs/                            # Dataset profiling and HDFS evidence
 │   ├── dataset_profile.md
 │   ├── dataset_dictionary.csv
@@ -84,7 +84,7 @@ repo/
 │   ├── dataframe/
 │   ├── benchmark/                   # Combined timing and correctness tables/charts
 │   ├── mllib/                       # ML evaluation CSVs and six saved visualizations
-│   └── road_safety_mappings/         # Code-to-label lookup tables
+│   └── road_safety_mappings/        # Code-to-label lookup tables
 └── logs/
     ├── hadoop/
     └── spark/
