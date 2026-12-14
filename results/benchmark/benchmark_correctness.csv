@@ -1,0 +1,13 @@
+Method,Scope,Processed_Records,Output_Groups,Runs_Checked,Result_Match
+Hadoop MapReduce,100000,99998,37,3,Passed
+Hadoop MapReduce,250000,249997,90,3,Passed
+Hadoop MapReduce,full,513798,90,3,Passed
+Pandas,100000,99998,37,3,Passed
+Pandas,250000,249997,90,3,Passed
+Pandas,full,513798,90,3,Passed
+PySpark DataFrame,100000,99998,37,3,Passed
+PySpark DataFrame,250000,249997,90,3,Passed
+PySpark DataFrame,full,513798,90,3,Passed
+PySpark RDD,100000,99998,37,3,Passed
+PySpark RDD,250000,249997,90,3,Passed
+PySpark RDD,full,513798,90,3,Passed
