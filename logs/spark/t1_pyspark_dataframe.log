@@ -1,0 +1,58 @@
+T1 - PySpark DataFrame Benchmark
+============================================================
+
+ENVIRONMENT INFORMATION
+                                                                             0
+Method                                                       PySpark DataFrame
+OS                                                   Windows-10-10.0.26200-SP0
+Processor                 Intel64 Family 6 Model 158 Stepping 13, GenuineIntel
+CPU_Count                                                                   12
+Python_Version                                                          3.11.9
+Spark_Version                                                            3.5.5
+Spark_Master                                                          local[*]
+Spark_Startup_Seconds                                                19.237372
+Shuffle_Partitions                                                         200
+Adaptive_Query_Execution                                                  true
+Input_Storage                                                 Local filesystem
+Output_Storage                                                Local filesystem
+Caching                                              No explicit Spark caching
+Runs_Per_Scope                                                               3
+
+INPUT INTEGRITY CHECK
+100000: PASSED
+SHA256: 7f28cc66f0f99a1f1fa76a6ab343feb7cbf6a774cf4d9363e7791fac61b548ed
+250000: PASSED
+SHA256: 18b7d300a1c28344f4f6fec815f83798796e3eb1f8f59346b59a0ee27bcdac40
+full: PASSED
+SHA256: 06a03c0e5504175e23ed98e3e0b4767ac61d396c073405a1bddab9339c18f948
+
+BENCHMARK RUNS
+           Method Task  Scope  Collision_Rows  Input_Rows  Input_Size_Bytes  Processed_Records  Output_Groups  Run  Execution_Time_Seconds
+PySpark DataFrame   T1 100000          100000      100000          19116964              99998             37    1                0.740249
+PySpark DataFrame   T1 100000          100000      100000          19116964              99998             37    2                0.668632
+PySpark DataFrame   T1 100000          100000      100000          19116964              99998             37    3                0.706698
+PySpark DataFrame   T1 250000          250000      250000          47815198             249997             90    1                0.987736
+PySpark DataFrame   T1 250000          250000      250000          47815198             249997             90    2                1.022338
+PySpark DataFrame   T1 250000          250000      250000          47815198             249997             90    3                0.955276
+PySpark DataFrame   T1   full          513801      513801          97669586             513798             90    1                0.876320
+PySpark DataFrame   T1   full          513801      513801          97669586             513798             90    2                0.866628
+PySpark DataFrame   T1   full          513801      513801          97669586             513798             90    3                0.843604
+
+PERFORMANCE SUMMARY
+           Method Task  Scope  Collision_Rows  Input_Rows  Input_Size_Bytes  Runs  Average_Time  Median_Time  Min_Time  Max_Time  Std_Time
+PySpark DataFrame   T1 100000          100000      100000          19116964     3      0.705193     0.706698  0.668632  0.740249  0.035832
+PySpark DataFrame   T1 250000          250000      250000          47815198     3      0.988450     0.987736  0.955276  1.022338  0.033536
+PySpark DataFrame   T1   full          513801      513801          97669586     3      0.862184     0.866628  0.843604  0.876320  0.016805
+
+VALIDATION SUMMARY
+Task  Scope  Reference_Groups  Output_Groups  Reference_Total_Records  Output_Total_Records  Runs_Checked Result_Match
+  T1 100000                37             37                    99998                 99998             3       Passed
+  T1 250000                90             90                   249997                249997             3       Passed
+  T1   full                90             90                   513798                513798             3       Passed
+
+SCALABILITY ANALYSIS
+Task  Input_Growth  Time_Growth  Full_Dataset_Time
+  T1       5.13801     1.222621           0.862184
+
+All 9 benchmark runs completed successfully.
+All validation checks passed.

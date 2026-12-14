@@ -1,0 +1,2 @@
+Method,OS,Processor,CPU_Count,Python_Version,Spark_Version,Spark_Master,Spark_Startup_Seconds,Shuffle_Partitions,Adaptive_Query_Execution,Input_Storage,Output_Storage,Caching,Runs_Per_Scope
+PySpark DataFrame,Windows-10-10.0.26200-SP0,"Intel64 Family 6 Model 158 Stepping 13, GenuineIntel",12,3.11.9,3.5.5,local[*],19.23737170000004,200,true,Local filesystem,Local filesystem,No explicit Spark caching,3
