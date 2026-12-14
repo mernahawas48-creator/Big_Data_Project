@@ -513,17 +513,23 @@ The notebook includes several visualizations to explain model behavior and compa
 
 ### 6.1 Logistic Regression Performance Comparison
 
+![Logistic Regression Performance Comparison](results/mllib/lr_comparison.png)
+
 The comparison chart illustrates the effect of class weighting on Logistic Regression.
 
 The optimized model improved minority-class detection compared with the initial model. However, full inverse-frequency weighting produced excessive false-positive predictions, demonstrating the importance of selecting an appropriate weighting strength.
 
 ### 6.2 Impact of Class Weighting
 
+![Impact of Class Weighting](results/mllib/class_weighting_impact_on_model_performance.png)
+
 The class-weighting experiment shows how changing Alpha affects model performance.
 
 As Alpha increases, Fatal and Serious recall improve considerably, while accuracy eventually decreases. Alpha = 0.75 was selected as a compromise between overall performance and minority-class detection.
 
 ### 6.3 Logistic Regression Confusion Matrix
+
+![Logistic Regression Confusion Matrix](results/mllib/lr_confusion_matrix.png)
 
 The normalized confusion matrix provides a clearer view of classification performance for each actual severity class.
 
@@ -536,6 +542,8 @@ This demonstrates the improvement achieved through class weighting, although con
 
 ### 6.4 Random Forest Confusion Matrix
 
+![Random Forest Confusion Matrix](results/mllib/rf_confusion_matrix.png)
+
 The Random Forest confusion matrix shows the number of correct and incorrect predictions for each class.
 
 The model correctly classified 357 Fatal collisions, 2,540 Serious collisions, and 69,892 Slight collisions.
@@ -544,11 +552,15 @@ The largest number of correct predictions belongs to the Slight category, reflec
 
 ### 6.5 Model Comparison
 
+![Model Comparison](results/mllib/model_comparison.png)
+
 The final comparison chart demonstrates that Random Forest achieved the highest Macro F1 and Weighted F1 scores.
 
 Logistic Regression performed better in Fatal and Serious recall, making the choice between the two models dependent on the evaluation objective.
 
 ### 6.6 Random Forest Feature Importance
+
+![Random Forest Feature Importance](results/mllib/rf_top_features.png)
 
 Feature importance was calculated to identify the variables that contributed most to Random Forest predictions.
 
