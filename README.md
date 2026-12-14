@@ -38,7 +38,7 @@ UK-Road-Safety-Analytics/
 ├── .gitignore
 │
 ├── data/
-│   ├── dft-road-casualty-statistics-*-last-5-years.csv    3 raw CSVs (Google Drive link above)
+│   ├── dft-road-casualty-statistics-*-last-5-years.csv
 │   ├── benchmark/                    collisions_100000.csv, collisions_250000.csv
 │   └── cleaned_road_safety/          Cleaned data in Parquet (collisions, vehicles, casualties)
 │
@@ -60,7 +60,7 @@ UK-Road-Safety-Analytics/
 │   ├── 05_eda_and_visualization.ipynb      EDA and visualizations
 │   ├── 06_hadoop_mapreduce.ipynb           Hadoop Streaming benchmark (T1)
 │   ├── 07_pyspark_rdd.ipynb                PySpark RDD benchmark (T1)
-│   ├── 08_pyspark_dataframes.ipynb         PySpark DataFrame / Spark SQL benchmark
+│   ├── 08_pyspark_dataframes.ipynb         PySpark DataFrame benchmark (T1)
 │   ├── 09_benchmark_analysis.ipynb         Comparison of all four methods
 │   ├── 10_mllib_LogisticReg.ipynb          MLlib: features and model 1
 │   └── 11_mllib_model2_comparison.ipynb    MLlib: model 2 and comparison
@@ -74,25 +74,44 @@ UK-Road-Safety-Analytics/
 │   ├── pandas/                       Pandas results (+ benchmark/)
 │   ├── hadoop/                       T1_full.csv + benchmark/ (timings, summary, validation, counters)
 │   ├── rdd/                          T1_full.csv + benchmark/ (timings, summary, validation)
-│   ├── dataframe/                    PySpark DataFrame results
-│   ├── benchmark/                    Merged comparison tables and charts
+│   ├── dataframe/
+│   │   ├── T1_full.csv
+│   │   └── benchmark/
+│   │       ├── T1_100000.csv
+│   │       ├── T1_250000.csv
+│   │       ├── dataframe_timings.csv
+│   │       ├── dataframe_performance_summary.csv
+│   │       ├── dataframe_scalability.csv
+│   │       ├── dataframe_validation.csv
+│   │       ├── dataframe_environment.csv
+│   │       └── dataframe_scalability.png
+│   ├── benchmark/
+│   │   ├── benchmark_comparison.csv
+│   │   ├── benchmark_correctness.csv
+│   │   ├── benchmark_timings.csv
+│   │   ├── execution_time_comparison.csv
+│   │   ├── execution_time_comparison.png
+│   │   ├── execution_time_bar_chart.png
+│   │   ├── scalability_comparison.csv
+│   │   ├── scalability_comparison.png
+│   │   └── hadoop_combiner_impact.png
 │   ├── mllib/                        Machine learning results
 │   └── road_safety_mappings/         Code-to-label lookup tables
 │
 └── logs/
     ├── hadoop/                       One log per job: T1_{combiner|nocombiner}_{scope}_run{n}.log
-    └── spark/                        Spark logs
+    └── spark/                        PySpark RDD and DataFrame execution logs
 ```
 
 ## Requirements
 
 | Software | Version | Needed for |
 |---|---|---|
-| Python | 3.10 or 3.11 recommended (the Spark notebooks were run on 3.10, the Hadoop notebook on 3.12) | all notebooks |
-| Java (JDK) | 8, 11 or 17 (we used Java 8) | PySpark and Hadoop |
+| Python | 3.10 or 3.11 recommended (RDD: 3.10, DataFrame: 3.11, Hadoop: 3.12) | all notebooks |
+| Java (JDK) | 8, 11 or 17 (Java 8 for Hadoop and Java 17 for the DataFrame benchmark) | PySpark and Hadoop |
 | Apache Spark | installed by pip through `pyspark==3.5.5`, no separate installation | notebooks 04, 05, 07 and the later Spark notebooks |
 | Apache Hadoop | 3.2.4, single node (pseudo-distributed) with HDFS and YARN | notebook 06 only |
-| Windows only | `HADOOP_HOME` set, with `winutils.exe` in `%HADOOP_HOME%\bin` | Spark and Hadoop on Windows |
+| Windows only | `HADOOP_HOME` and `winutils.exe` may be required depending on the configuration | Spark and Hadoop on Windows |
 
 The Python libraries are listed in [requirements.txt](requirements.txt).
 
@@ -101,8 +120,8 @@ The Python libraries are listed in [requirements.txt](requirements.txt).
 **1. Clone the repository and create a virtual environment**
 
 ```bash
-git clone <repository-url>
-cd UK-Road-Safety-Analytics
+git clone https://github.com/mernahawas48-creator/Big_Data_Project.git
+cd Big_Data_Project
 
 python -m venv .venv
 .venv\Scripts\activate            # Windows
@@ -120,7 +139,9 @@ data/dft-road-casualty-statistics-vehicle-last-5-years.csv
 data/dft-road-casualty-statistics-casualty-last-5-years.csv
 ```
 
-**3. Create the benchmark subsets.** Run the subset-creation section of `notebooks/03_pandas_benchmark.ipynb`. It writes `data/benchmark/collisions_100000.csv` and `data/benchmark/collisions_250000.csv`, the first 100,000 and 250,000 rows of the collisions file. Notebooks 06 and 07 compare these files with `results/pandas/benchmark/benchmark_input_inventory.csv` (row counts and SHA-256) and log `MATCH` or `MISMATCH`, so every method is guaranteed to read the same data.
+**3. Create the benchmark subsets.** Run the subset-creation section of `notebooks/03_pandas_benchmark.ipynb`. It writes `data/benchmark/collisions_100000.csv` and `data/benchmark/collisions_250000.csv`, the first 100,000 and 250,000 rows of the collisions file.
+
+Notebooks 06, 07 and 08 verify the benchmark inputs against `results/pandas/benchmark/benchmark_input_inventory.csv` using SHA-256 and input metadata to ensure that the methods process identical input files.
 
 **4. Open the notebooks from the project.** Start Jupyter from the repository root (`jupyter lab`). The notebooks use relative paths such as `../data`, so they must stay in the `notebooks/` folder.
 
@@ -146,20 +167,27 @@ Notebook 05 reads the cleaned Parquet files written by notebook 04, so run 04 fi
 | 05 | `05_eda_and_visualization` | cleaned Parquet from 04 | EDA charts, `results/road_safety_mappings/` |
 | 06 | `06_hadoop_mapreduce` | HDFS and YARN running, subsets from 03, `results/pandas/` | `results/hadoop/`, `logs/hadoop/`, `docs/hdfs_storage_structure.txt` |
 | 07 | `07_pyspark_rdd` | subsets from 03, `results/pandas/` | `results/rdd/`, `logs/spark/` |
-| 08-11 | DataFrame benchmark, benchmark analysis, MLlib | added by the other team members | `results/dataframe/`, `results/benchmark/`, `results/mllib/` |
+| 08 | `08_pyspark_dataframes` | raw collisions CSV, benchmark subsets and Pandas reference results | `results/dataframe/`, `logs/spark/` |
+| 09 | `09_benchmark_analysis` | benchmark results from notebooks 03, 06, 07 and 08 | `results/benchmark/` |
+| 10-11 | MLlib models and comparison | added by the other team members | `results/mllib/` |
 
-Notebooks 01-05 can be run in order. Notebooks 06 and 07 are independent of each other, but both validate their results against the Pandas results from notebooks 02 and 03.
+Notebooks 01-05 can be run in order. Notebooks 06, 07 and 08 are independent of each other, but all validate their results against the Pandas results from notebooks 02 and 03.
+
+Notebook 09 should be executed after the four processing methods have completed their benchmarks.
 
 ## Running the Hadoop Notebook (06)
 
 The notebook runs the Hadoop Streaming jobs itself, but it does not start Hadoop.
 
 1. Start HDFS and YARN (for example `start-dfs` and `start-yarn`) and check them in a terminal:
+
    ```bash
    hadoop version
    hdfs dfs -ls /
    ```
+
 2. Start Jupyter **from that same terminal**, so that `hadoop` and `hdfs` are on the `PATH`.
+
 3. Check the settings in the configuration cell of the notebook:
 
    | Setting | Default | Meaning |
@@ -173,9 +201,85 @@ The notebook runs the Hadoop Streaming jobs itself, but it does not start Hadoop
 
 The mapper and reducer are in `scripts/hadoop/`. `reducer.py` is used as both the combiner and the reducer. Section 3 of the notebook tests them with plain Python pipes, so the logic can be checked without Hadoop.
 
+## Running the PySpark DataFrame Notebook (08)
+
+Notebook 08 implements Task T1 using the PySpark DataFrame API.
+
+The task analyzes road traffic collisions by grouping valid records according to:
+
+- Collision year
+- Speed limit
+- Collision severity
+
+The processing includes the following filtering conditions:
+
+- Collision year between 2021 and 2025.
+- Speed limit greater than zero.
+- Collision severity equal to 1, 2 or 3.
+
+The number of collisions is calculated for each group.
+
+### Execution Steps
+
+1. Load the raw collisions dataset and prepare the benchmark subsets if they do not already exist.
+2. Verify the input files using SHA-256 and file size.
+3. Initialize the Spark session and perform a warm-up operation.
+4. Read and process the data using the PySpark DataFrame API.
+5. Execute the benchmark three times for each input size.
+6. Validate every run against the corresponding Pandas reference results.
+7. Calculate execution time statistics and scalability.
+8. Save the results, visualization and execution summary log.
+9. Stop the Spark session.
+
+### Execution Environment
+
+| Component | Configuration |
+|---|---|
+| Python | 3.11.9 |
+| Java | 17 |
+| PySpark | 3.5.5 |
+| Spark Master | `local[*]` |
+| Shuffle Partitions | 200 |
+| Adaptive Query Execution | Enabled |
+| Runs per Input Size | 3 |
+| Input and Output Storage | Local file system |
+| Explicit Spark Caching | Not used |
+
+Running HDFS or YARN is not required for this notebook.
+
+The generated results are stored in `results/dataframe/`, and the execution summary is saved in `logs/spark/t1_pyspark_dataframe.log`.
+
+## Running the Benchmark Analysis Notebook (09)
+
+Notebook 09 combines the benchmark results of four processing methods:
+
+- Pandas
+- Hadoop MapReduce
+- PySpark RDD
+- PySpark DataFrame
+
+The comparison focuses on Task T1 across three input sizes:
+
+- 100,000 collision records
+- 250,000 collision records
+- Full collisions dataset (513,801 records)
+
+The notebook performs the following steps:
+
+1. Load and combine the benchmark performance summaries.
+2. Combine the individual execution times from all methods.
+3. Review output group counts and processed record counts.
+4. Verify the recorded correctness and validation results.
+5. Compare average execution times.
+6. Analyze scalability across the input sizes.
+7. Analyze the impact of the Hadoop combiner.
+8. Export the comparison tables and visualizations.
+
+The generated comparison results are saved in `results/benchmark/`.
+
 ## Expected Results (Task T1)
 
-All methods must produce exactly the Pandas result. The notebooks stop with an error if they do not.
+All methods must produce exactly the Pandas result. The processing notebooks stop with an error if their validation checks fail.
 
 | Input | Output groups | Valid records |
 |---|---|---|
@@ -185,11 +289,92 @@ All methods must produce exactly the Pandas result. The notebooks stop with an e
 
 Timings depend on the machine; the machine and software of every benchmark are recorded in `results/*/benchmark/*_environment.csv`.
 
+## Benchmark Performance Results
+
+The following table shows the average execution time in seconds across three runs for each input size.
+
+| Method | 100K Rows | 250K Rows | Full Dataset |
+|---|---:|---:|---:|
+| Pandas | 0.150 | 0.312 | 0.596 |
+| Hadoop MapReduce | 52.568 | 55.235 | 58.699 |
+| PySpark RDD | 7.051 | 7.161 | 11.515 |
+| PySpark DataFrame | 0.705 | 0.988 | 0.862 |
+
+All four methods passed the recorded correctness checks. The Hadoop MapReduce, PySpark RDD and PySpark DataFrame results matched the corresponding Pandas reference results.
+
+Pandas achieved the lowest execution time for the tested datasets, while PySpark DataFrame performed faster than PySpark RDD and Hadoop MapReduce.
+
+### Execution Time Comparison
+
+![Execution Time Comparison](results/benchmark/execution_time_comparison.png)
+
+The chart compares the average execution time of the four methods across the three input sizes using a logarithmic scale.
+
+### Execution Time by Input Size
+
+![Execution Time by Input Size](results/benchmark/execution_time_bar_chart.png)
+
+The grouped bar chart provides a direct comparison between the four processing methods for each input size.
+
+## Scalability Analysis
+
+Scalability was evaluated by comparing the increase in input size with the increase in average execution time between the 100K dataset and the full dataset.
+
+| Method | Input Growth | Execution Time Growth |
+|---|---:|---:|
+| Pandas | 5.14x | 3.98x |
+| Hadoop MapReduce | 5.14x | 1.12x |
+| PySpark RDD | 5.14x | 1.63x |
+| PySpark DataFrame | 5.14x | 1.22x |
+
+![Scalability Comparison](results/benchmark/scalability_comparison.png)
+
+The input size increased by approximately 5.14 times, while the PySpark DataFrame execution time increased by approximately 1.22 times.
+
+The DataFrame benchmark recorded a slightly lower average execution time for the full dataset than for the 250K dataset. Runtime variability and caching at the operating system level may have contributed to this observation, but the exact cause was not established.
+
+The scalability ratios should be considered together with absolute execution times. A lower execution time growth ratio does not necessarily mean that a method is faster overall.
+
+## Hadoop Combiner Analysis
+
+The Hadoop benchmark also evaluates the effect of using a combiner before the reduce phase.
+
+| Metric | Without Combiner | With Combiner |
+|---|---:|---:|
+| Execution Time (seconds) | 60.991 | 59.056 |
+| Reducer Input Records | 513,798 | 180 |
+| Reduce Shuffle Bytes | 7,193,184 | 2,952 |
+
+![Hadoop Combiner Impact](results/benchmark/hadoop_combiner_impact.png)
+
+The combiner reduced the number of records sent to the reducer and the amount of shuffled data by approximately 99.96%.
+
+The execution time was also slightly lower with the combiner. However, the timing comparison is based on one run per configuration and should not be treated as a definitive performance improvement.
+
+## Benchmark Limitations
+
+Several factors should be considered when interpreting the benchmark results:
+
+- The methods were executed on different machines and software environments.
+- Hadoop uses HDFS and YARN, while the other methods use local storage.
+- Spark startup and warm-up times are excluded from the measured execution times.
+- Hadoop execution times include job submission and related overhead.
+- Timing boundaries differ between the processing methods.
+- The benchmark subsets contain the first N rows rather than randomly selected records.
+- The full collisions dataset is relatively small for distributed processing frameworks.
+- Each main benchmark was repeated three times per input size.
+- The Hadoop combiner comparison was performed once per configuration.
+
+Therefore, the results describe performance under the tested conditions rather than an absolute ranking of the four processing methods.
+
 ## Logs and Results
 
 - `logs/hadoop/` - one UTF-8 execution log per Hadoop job (`T1_{combiner|nocombiner}_{scope}_run{n}.log`) and the notebook log.
-- `logs/spark/` - execution log of the PySpark RDD notebook.
-- `results/<method>/benchmark/` - per-method `*_timings.csv`, `*_performance_summary.csv`, `*_scalability.csv`, `*_validation.csv` and `*_environment.csv`, in the same column layout for all methods.
+- `logs/spark/` - execution logs and summaries of the PySpark RDD and DataFrame notebooks.
+- `logs/spark/t1_pyspark_dataframe.log` - DataFrame execution summary, including environment information, input verification, execution times and validation results.
+- `results/<method>/benchmark/` - per-method `*_timings.csv`, `*_performance_summary.csv`, `*_scalability.csv`, `*_validation.csv` and `*_environment.csv`.
+- `results/dataframe/` - DataFrame processing results, benchmark tables and scalability visualization.
+- `results/benchmark/` - combined benchmark tables, correctness checks, execution time charts, scalability comparison and Hadoop combiner analysis.
 - `docs/hdfs_storage.md` - HDFS layout, commands and screenshots.
 
 ## Troubleshooting
@@ -198,4 +383,7 @@ Timings depend on the machine; the machine and software of every benchmark are r
 - **HDFS is not reachable:** start the NameNode and DataNode first (`start-dfs`).
 - **`Output directory ... already exists`:** Hadoop refuses to overwrite. Notebook 06 deletes the directory before each run; for manual runs use `hdfs dfs -rm -r -f -skipTrash <path>`.
 - **`SHA-256 MISMATCH`:** the input differs from the one used in the Pandas benchmark. Re-create the subsets with notebook 03 or download the raw file again.
-- **Spark cannot start on Windows:** check `JAVA_HOME`, `HADOOP_HOME` and `winutils.exe`; use Python 3.10 or 3.11 with `pyspark==3.5.5`.
+- **Spark cannot start on Windows:** check `JAVA_HOME`, the installed Java version and the PySpark configuration. Check `HADOOP_HOME` and `winutils.exe` if required by the environment. Use Python 3.10 or 3.11 with `pyspark==3.5.5`.
+- **Benchmark reference files are missing:** run notebooks 02 and 03 or restore the required Pandas reference results.
+- **Benchmark analysis files are missing:** make sure the benchmark outputs from Pandas, Hadoop MapReduce, PySpark RDD and PySpark DataFrame are available before running notebook 09.
+- **Relative path errors:** make sure the notebooks remain inside the `notebooks/` directory and that the working directory is configured correctly.
