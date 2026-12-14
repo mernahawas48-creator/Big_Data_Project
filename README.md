@@ -72,29 +72,10 @@ UK-Road-Safety-Analytics/
 │
 ├── results/
 │   ├── pandas/                       Pandas results (+ benchmark/)
-│   ├── hadoop/                       T1_full.csv + benchmark/ (timings, summary, validation, counters)
+│   ├── hadoop/                       T1_full.csv + benchmark/ (timings, summary, validation)
 │   ├── rdd/                          T1_full.csv + benchmark/ (timings, summary, validation)
-│   ├── dataframe/
-│   │   ├── T1_full.csv
-│   │   └── benchmark/
-│   │       ├── T1_100000.csv
-│   │       ├── T1_250000.csv
-│   │       ├── dataframe_timings.csv
-│   │       ├── dataframe_performance_summary.csv
-│   │       ├── dataframe_scalability.csv
-│   │       ├── dataframe_validation.csv
-│   │       ├── dataframe_environment.csv
-│   │       └── dataframe_scalability.png
-│   ├── benchmark/
-│   │   ├── benchmark_comparison.csv
-│   │   ├── benchmark_correctness.csv
-│   │   ├── benchmark_timings.csv
-│   │   ├── execution_time_comparison.csv
-│   │   ├── execution_time_comparison.png
-│   │   ├── execution_time_bar_chart.png
-│   │   ├── scalability_comparison.csv
-│   │   ├── scalability_comparison.png
-│   │   └── hadoop_combiner_impact.png
+│   ├── dataframe/                    T1_full.csv + benchmark/ (timings, summary, validation)
+│   ├── benchmark/                    Merged comparison tables and charts
 │   ├── mllib/                        Machine learning results
 │   └── road_safety_mappings/         Code-to-label lookup tables
 │
