@@ -369,3 +369,24 @@ Therefore, the results describe performance under the tested conditions rather t
 - **Benchmark reference files are missing:** run notebooks 02 and 03 or restore the required Pandas reference results.
 - **Benchmark analysis files are missing:** make sure the benchmark outputs from Pandas, Hadoop MapReduce, PySpark RDD and PySpark DataFrame are available before running notebook 09.
 - **Relative path errors:** make sure the notebooks remain inside the `notebooks/` directory and that the working directory is configured correctly.
+
+
+### Advanced Analytics (PySpark MLlib)
+
+This phase focuses on predicting road collision severity using PySpark MLlib.
+
+Two machine learning classification algorithms were implemented and compared:
+- Multinomial Logistic Regression
+- Random Forest
+
+The preprocessing pipeline included handling missing values, encoding categorical features, assembling feature vectors, and addressing class imbalance using class weights.
+
+The models were evaluated using Accuracy, Precision, Recall, Weighted F1-score, Macro F1-score, and confusion matrices.
+
+**Main Results:**
+- Random Forest achieved a weighted F1-score of 0.6707.
+- Logistic Regression achieved a Fatal collision recall of 0.3150.
+- Random Forest achieved the highest Macro F1-score of 0.3675.
+- Class weighting improved the detection of minority severity classes compared with the majority-class baseline.
+
+The results, model comparisons, evaluation metrics, and feature importances were saved for further analysis and reporting.
