@@ -63,8 +63,7 @@ UK-Road-Safety-Analytics/
 │   ├── 07_pyspark_rdd.ipynb                PySpark RDD benchmark (T1)
 │   ├── 08_pyspark_dataframes.ipynb         PySpark DataFrame benchmark (T1)
 │   ├── 09_benchmark_analysis.ipynb         Comparison of all four methods
-│   ├── 10_mllib_LogisticReg.ipynb          MLlib: features and model 1
-│   └── 11_mllib_model2_comparison.ipynb    MLlib: model 2 and comparison
+│   └── 10_advanced_analytics_mllib.ipynb   MLlib: models 1 & 2 and comparison
 │
 ├── scripts/
 │   └── hadoop/
@@ -151,7 +150,7 @@ Notebook 05 reads the cleaned Parquet files written by notebook 04, so run 04 fi
 | 07 | `07_pyspark_rdd` | subsets from 03, `results/pandas/` | `results/rdd/`, `logs/spark/` |
 | 08 | `08_pyspark_dataframes` | raw collisions CSV, benchmark subsets and Pandas reference results | `results/dataframe/`, `logs/spark/` |
 | 09 | `09_benchmark_analysis` | benchmark results from notebooks 03, 06, 07 and 08 | `results/benchmark/` |
-| 10-11 | MLlib models and comparison | added by the other team members | `results/mllib/` |
+| 10 | MLlib models and comparison | added by the other team members | `results/mllib/` |
 
 Notebooks 01-05 can be run in order. Notebooks 06, 07 and 08 are independent of each other, but all validate their results against the Pandas results from notebooks 02 and 03.
 
@@ -371,7 +370,7 @@ Therefore, the results describe performance under the tested conditions rather t
 - **Relative path errors:** make sure the notebooks remain inside the `notebooks/` directory and that the working directory is configured correctly.
 
 
-### Advanced Analytics (PySpark MLlib)
+## Advanced Analytics (PySpark MLlib)
 
 This phase focuses on predicting road collision severity using PySpark MLlib.
 
