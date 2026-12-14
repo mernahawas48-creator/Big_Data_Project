@@ -21,3 +21,4 @@ jupyterlab>=4.0
 ipykernel>=6.0
 
 # Add any extra library used by your notebook below (e.g. MLlib needs nothing more than pyspark)
+seaborn

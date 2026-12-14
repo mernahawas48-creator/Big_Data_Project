@@ -1,332 +1,347 @@
-# Road Safety Analytics | Big Data Project
+# UK Road Safety Analytics | Big Data Analytics Final Project
 
-## Project Overview
+## 1. Project overview
 
-This project aims to analyze UK road safety data using Big Data Analytics techniques to explore road traffic collisions, identify patterns and factors associated with accidents, and generate meaningful insights that can contribute to improving road safety.
+This project analyses reported road traffic collisions in Great Britain during 2021–2025. It combines dataset profiling, Hadoop HDFS storage, PySpark preprocessing, exploratory data analysis, distributed processing benchmarks and PySpark MLlib classification to identify patterns associated with collision severity and support evidence-based road safety recommendations.
 
-## Dataset
+The problem definition, five analytical questions and Five Vs discussion are available in [project_definition.md](project_definition.md). The analytical questions cover temporal patterns, geographic patterns, road and environmental conditions, vehicle and driver characteristics, and casualty vulnerability.
 
-The project uses the **UK Road Safety Data – Latest 5 Years**, consisting of three datasets:
+## 2. Dataset
 
-| Dataset | Description | Size |
-|---|---|---|
-| Collisions | Information about road traffic collisions, including location, date, time, and road conditions. | 97.7 MB |
-| Vehicles | Information about vehicles involved in road traffic collisions. | 103.7 MB |
-| Casualties | Information about casualties resulting from road traffic collisions. | 52.4 MB |
+**Dataset:** Department for Transport (DfT), Road Safety Open Data – latest five-year collision, vehicle and casualty files used in this project (2021–2025).
 
-**Total Dataset Size:** 253.8 MB
+**Official source:** [Road Safety Open Data (GOV.UK)](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data).
 
-### Dataset Source
+| Table | Raw rows | Raw columns | Cleaned columns | Raw size (bytes) |
+|---|---:|---:|---:|---:|
+| Collisions | 513,801 | 44 | 54 | 97,669,586 |
+| Vehicles | 937,265 | 32 | 33 | 103,660,310 |
+| Casualties | 652,821 | 24 | 25 | 53,685,509 |
+| **Total** | **2,103,887** | | | **255,015,405** |
 
-**Source:** UK Department for Transport (GOV.UK)
+The raw CSV files total approximately **255.02 MB (243.20 MiB)**. The sum of rows includes three related tables, not 2,103,887 distinct collisions. The tables are related by `collision_index`; vehicle-level joins involving casualties also use `vehicle_reference` where needed.
 
-**Official Dataset:** [Road Safety Open Data](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data)
+The submission includes the original CSV files, benchmark subsets and cleaned Parquet datasets under `data/`. No additional download is necessary to use the supplied snapshot. If restoring missing raw files, use the same five-year snapshot; a newer release from the official website may not match the benchmark hashes. The original project download reference is [Google Drive – Raw Datasets](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing); access to this link is not needed for the supplied archive.
 
-### Dataset Access
+See [dataset_profile.md](docs/dataset_profile.md), [dataset_shapes.csv](docs/dataset_shapes.csv) and [benchmark_input_inventory.csv](results/pandas/benchmark/benchmark_input_inventory.csv) for profiling results, exact file sizes and SHA-256 hashes.
 
-The raw CSV files used in this project are available on Google Drive:
+## 3. Project structure
 
-[Download Raw Datasets](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing)
+Extract the submission archive before opening any notebook. The project directory contains:
 
-## Repository Structure
-
-```
-UK-Road-Safety-Analytics/
+```text
+repo/
 ├── README.md
-├── requirements.txt                  Python libraries needed to run the notebooks
-├── project_definition.md             Problem definition, analytical questions, Five Vs
-├── .gitignore
-│
+├── requirements.txt
+├── project_definition.md
 ├── data/
-│   ├── dft-road-casualty-statistics-*-last-5-years.csv
-│   ├── benchmark/                    collisions_100000.csv, collisions_250000.csv
-│   └── cleaned_road_safety/          Cleaned data in Parquet (collisions, vehicles, casualties)
-│
-├── docs/
-│   ├── dataset_profile.md            Dataset profile
-│   ├── dataset_dictionary.csv        Column dictionary
-│   ├── dataset_shapes.csv, missing_values_report.csv, key_uniqueness_report.csv,
-│   │   relationship_columns.csv, relationship_integrity_report.csv,
-│   │   collision_year_distribution.csv
-│   ├── hdfs_storage.md               HDFS layout, commands and screenshots
-│   ├── hdfs_storage/                 HDFS web UI screenshots
-│   ├── mapreduce_hdfs_storage.md     HDFS layout, commands and screenshots for mapreduce
-│   └── hdfs_storage_structure.txt    HDFS listing generated by notebook 06 (mapreduce)
-│
+│   ├── dft-road-casualty-statistics-collision-last-5-years.csv
+│   ├── dft-road-casualty-statistics-vehicle-last-5-years.csv
+│   ├── dft-road-casualty-statistics-casualty-last-5-years.csv
+│   ├── benchmark/
+│   │   ├── collisions_100000.csv
+│   │   ├── collisions_250000.csv
+│   │   └── related/                 # Related vehicle and casualty subsets
+│   └── cleaned_road_safety/
+│       ├── collisions/              # Parquet
+│       ├── vehicles/                # Parquet
+│       └── casualties/               # Parquet
+├── docs/                            # Dataset profiling and HDFS evidence
+│   ├── hdfs_final_storage.txt
+│   ├── hdfs_final_sizes.txt
+│   ├── hdfs_storage_structure.txt
+│   ├── mapreduce_hdfs_storage.md
+│   └── hdfs_storage/                # HDFS screenshots
 ├── notebooks/
-│   ├── 01_dataset_profiling.ipynb          Dataset profiling
-│   ├── 02_pandas_processing.ipynb          Pandas processing (tasks T1-T4)
-│   ├── 03_pandas_benchmark.ipynb           Pandas benchmark
-│   ├── 04_data_cleaning.ipynb              PySpark cleaning and preprocessing
-│   ├── 05_eda_and_visualization.ipynb      EDA and visualizations
-│   ├── 06_hadoop_mapreduce.ipynb           Hadoop Streaming benchmark (T1)
-│   ├── 07_pyspark_rdd.ipynb                PySpark RDD benchmark (T1)
-│   ├── 08_pyspark_dataframes.ipynb         PySpark DataFrame benchmark (T1)
-│   ├── 09_benchmark_analysis.ipynb         Comparison of all four methods
-│   └── 10_advanced_analytics_mllib.ipynb   MLlib: models 1 & 2 and comparison
-│
+│   ├── 01_dataset_profiling.ipynb
+│   ├── 02_pandas_processing.ipynb
+│   ├── 03_pandas_benchmark.ipynb
+│   ├── 04_data_cleaning.ipynb
+│   ├── 05_eda_and_visualization.ipynb
+│   ├── 06_hadoop_mapreduce.ipynb
+│   ├── 07_pyspark_rdd.ipynb
+│   ├── 08_pyspark_dataframes.ipynb
+│   ├── 09_benchmark_analysis.ipynb
+│   └── 10_advanced_analytics_mllib.ipynb
 ├── scripts/
+│   ├── pandas_benchmark.py           # Standalone Pandas T1 helper
 │   └── hadoop/
-│       ├── mapper.py                 Hadoop Streaming mapper (T1)
-│       └── reducer.py                Hadoop Streaming reducer and combiner (T1)
-│
+│       ├── mapper.py
+│       └── reducer.py               # Also used as combiner
 ├── results/
-│   ├── pandas/                       Pandas results (+ benchmark/)
-│   ├── hadoop/                       T1_full.csv + benchmark/ (timings, summary, validation)
-│   ├── rdd/                          T1_full.csv + benchmark/ (timings, summary, validation)
-│   ├── dataframe/                    T1_full.csv + benchmark/ (timings, summary, validation)
-│   ├── benchmark/                    Merged comparison tables and charts
-│   ├── mllib/                        Machine learning results
-│   └── road_safety_mappings/         Code-to-label lookup tables
-│
+│   ├── pandas/
+│   ├── hadoop/
+│   ├── rdd/
+│   ├── dataframe/
+│   ├── benchmark/                   # Combined timing and correctness tables/charts
+│   └── road_safety_mappings/         # Code-to-label lookup tables
 └── logs/
-    ├── hadoop/                       One log per job: T1_{combiner|nocombiner}_{scope}_run{n}.log
-    └── spark/                        PySpark RDD and DataFrame execution logs
+    ├── hadoop/
+    └── spark/
 ```
 
-## Requirements
+The EDA visualizations, ML model comparisons, confusion matrices and feature importance chart are preserved in the executed notebooks. The ML notebook also contains code to export its results and model artifacts; those generated files are not separately included in this archive.
 
-| Software | Version | Needed for |
-|---|---|---|
-| Python | 3.10 or 3.11 recommended (RDD: 3.10, DataFrame: 3.11, Hadoop: 3.12) | all notebooks |
-| Java (JDK) | 8, 11 or 17 (Java 8 for Hadoop and Java 17 for the DataFrame benchmark) | PySpark and Hadoop |
-| Apache Spark | installed by pip through `pyspark==3.5.5`, no separate installation | notebooks 04, 05, 07 and the later Spark notebooks |
-| Apache Hadoop | 3.2.4, single node (pseudo-distributed) with HDFS and YARN | notebook 06 only |
-| Windows only | `HADOOP_HOME` and `winutils.exe` may be required depending on the configuration | Spark and Hadoop on Windows |
+## 4. Environment and setup
 
-The Python libraries are listed in [requirements.txt](requirements.txt).
+### Recorded execution environments
 
-## Setup
+Different team members ran the notebooks in different environments. The following versions describe the original experiments, not a single shared benchmark machine.
 
-**1. Clone the repository and create a virtual environment**
+| Component | Environment |
+|---|---|
+| Pandas benchmark (03) | Windows, Python 3.13.14, Pandas 3.1.0, local storage |
+| Hadoop MapReduce (06) | Windows, Python 3.12.4, Hadoop 3.2.4, Java 8, HDFS/YARN |
+| PySpark RDD (07) | Windows, Python 3.10.11, Spark 3.5.5, `local[*]` |
+| PySpark DataFrame (08) | Windows, Python 3.11.9, Java 17, Spark 3.5.5, `local[*]` |
+| Cleaning, EDA and MLlib (04, 05, 10) | Kaggle, Spark 4.0.4 (as shown in the saved outputs) |
+
+Exact benchmark environments are recorded in the `*_environment.csv` files under each method's `benchmark/` directory.
+
+### Local setup
+
+Open a terminal in the extracted `repo/` directory. Python 3.11 and Java 17 are a recommended starting point for local Spark reproduction. Hadoop 3.2.4 with Java 8 was used for the original MapReduce experiment; use the Java version appropriate for the selected Hadoop installation.
+
+Create a virtual environment and install the Python dependencies:
+
+```powershell
+# Windows PowerShell, using a Python 3.11 installation
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+java -version
+jupyter lab
+```
+
+On Linux/macOS, activate with `source .venv/bin/activate` instead. If PowerShell blocks activation, use `.venv\Scripts\python.exe -m pip install -r requirements.txt` and `.venv\Scripts\python.exe -m jupyter lab`.
+
+The included [requirements.txt](requirements.txt) lists PySpark 3.5.5, Pandas, NumPy, Matplotlib, Seaborn, JupyterLab and IPython kernel support. PySpark provides MLlib; there is no separate MLlib package to install.
+
+**Spark version note:** `requirements.txt` pins Spark 3.5.5 to reproduce the RDD and DataFrame benchmarks. Notebooks 04, 05 and 10 were executed on Kaggle with Spark 4.0.4. To reproduce that version locally, use a separate Python 3.11 environment with Java 17, install the requirements, then replace PySpark in that environment with:
 
 ```bash
-git clone https://github.com/mernahawas48-creator/Big_Data_Project.git
-cd Big_Data_Project
-
-python -m venv .venv
-.venv\Scripts\activate            # Windows
-# source .venv/bin/activate       # macOS / Linux
-
-pip install -r requirements.txt
-java -version                     # must print Java 8, 11 or 17
+python -m pip install pyspark==4.0.4
+jupyter lab
 ```
 
-**2. Download the raw data.** Download the three CSV files from the [Google Drive folder](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing) and put them directly in `data/` (the folder is not tracked by Git):
+Select the kernel corresponding to the chosen environment. The local Spark 4 setup is a reproduction configuration; the preserved outputs were produced on Kaggle, not in that local environment. Hadoop and Java are external installations; `pip` does not install them. On Windows, configure `JAVA_HOME`, `HADOOP_HOME`, `PATH` and a compatible `winutils.exe` if required.
 
-```
-data/dft-road-casualty-statistics-collision-last-5-years.csv
-data/dft-road-casualty-statistics-vehicle-last-5-years.csv
-data/dft-road-casualty-statistics-casualty-last-5-years.csv
-```
+**Working directory:** Start Jupyter from the project root, open notebooks inside `notebooks/` and ensure their working directory is `repo/notebooks/`. Most local paths are relative to that directory (`../data`, `../results`, `../docs`, `../logs`). Keep the supplied directory structure unchanged.
 
-**3. Create the benchmark subsets.** Run the subset-creation section of `notebooks/03_pandas_benchmark.ipynb`. It writes `data/benchmark/collisions_100000.csv` and `data/benchmark/collisions_250000.csv`, the first 100,000 and 250,000 rows of the collisions file.
+The notebooks already contain executed outputs. They can be reviewed directly without rerunning every experiment. For fresh runs, adapt the environment-specific settings below.
 
-Notebooks 06, 07 and 08 verify the benchmark inputs against `results/pandas/benchmark/benchmark_input_inventory.csv` using SHA-256 and input metadata to ensure that the methods process identical input files.
+## 5. Run order and dependencies
 
-**4. Open the notebooks from the project.** Start Jupyter from the repository root (`jupyter lab`). The notebooks use relative paths such as `../data`, so they must stay in the `notebooks/` folder.
-
-**5. Notebooks 04 and 05 (Kaggle paths).** These two notebooks were developed on Kaggle. To run them locally, change the paths in their configuration cells:
-
-| Notebook | Variable | Kaggle value | Local value |
-|---|---|---|---|
-| 04 | `COLLISIONS_PATH`, `VEHICLES_PATH`, `CASUALTIES_PATH` | `/kaggle/input/.../*.csv` | `../data/<file name>.csv` |
-| 04 | `OUTPUT_DIR` | `/kaggle/working/cleaned_road_safety` | `../data/cleaned_road_safety` |
-| 05 | `BASE_PATH` | `/kaggle/input/.../cleaned_road_safety` | `../data/cleaned_road_safety` |
-| 05 | `output_dir`, `zip_path` | `/kaggle/working/...` | `../results/road_safety_mappings/...` |
-
-Notebook 05 reads the cleaned Parquet files written by notebook 04, so run 04 first.
-
-## Run Order
-
-| # | Notebook | Needs | Produces |
-|---|---|---|---|
-| 01 | `01_dataset_profiling` | raw CSVs | profile reports in `docs/` |
-| 02 | `02_pandas_processing` | raw CSVs | `results/pandas/T1-T4_full.csv` |
-| 03 | `03_pandas_benchmark` | raw CSVs | benchmark subsets in `data/benchmark/`, `results/pandas/benchmark/` |
-| 04 | `04_data_cleaning` | raw CSVs | `data/cleaned_road_safety/` (Parquet) |
-| 05 | `05_eda_and_visualization` | cleaned Parquet from 04 | EDA charts, `results/road_safety_mappings/` |
-| 06 | `06_hadoop_mapreduce` | HDFS and YARN running, subsets from 03, `results/pandas/` | `results/hadoop/`, `logs/hadoop/`, `docs/hdfs_storage_structure.txt` |
-| 07 | `07_pyspark_rdd` | subsets from 03, `results/pandas/` | `results/rdd/`, `logs/spark/` |
-| 08 | `08_pyspark_dataframes` | raw collisions CSV, benchmark subsets and Pandas reference results | `results/dataframe/`, `logs/spark/` |
-| 09 | `09_benchmark_analysis` | benchmark results from notebooks 03, 06, 07 and 08 | `results/benchmark/` |
-| 10 | `10_advanced_analytics_mllib` | added by the other team members | `results/mllib/` |
-
-Notebooks 01-05 can be run in order. Notebooks 06, 07 and 08 are independent of each other, but all validate their results against the Pandas results from notebooks 02 and 03.
-
-Notebook 09 should be executed after the four processing methods have completed their benchmarks.
-
-## Running the Hadoop Notebook (06)
-
-The notebook runs the Hadoop Streaming jobs itself, but it does not start Hadoop.
-
-1. Start HDFS and YARN (for example `start-dfs` and `start-yarn`) and check them in a terminal:
-
-   ```bash
-   hadoop version
-   hdfs dfs -ls /
-   ```
-
-2. Start Jupyter **from that same terminal**, so that `hadoop` and `hdfs` are on the `PATH`.
-
-3. Check the settings in the configuration cell of the notebook:
-
-   | Setting | Default | Meaning |
-   |---|---|---|
-   | `STREAMING_JAR` | `C:\hadoop\share\hadoop\tools\lib\hadoop-streaming-3.2.4.jar` | path of the Hadoop Streaming jar |
-   | `PYTHON_CMD` | `python` | command that runs Python on the Hadoop node (`python3` on Linux) |
-   | `HDFS_INPUT_DIR` / `HDFS_OUTPUT_DIR` | `/member4/input`, `/member4/output` | HDFS directories |
-   | `RUNS` | `3` | repetitions per input size |
-
-4. Run all cells. The notebook uploads the three inputs to HDFS, runs the job for 100k, 250k and the full file (3 runs each), validates every result against Pandas, and compares the job with and without the combiner. It runs about one minute per job.
-
-The mapper and reducer are in `scripts/hadoop/`. `reducer.py` is used as both the combiner and the reducer. Section 3 of the notebook tests them with plain Python pipes, so the logic can be checked without Hadoop.
-
-## Running the PySpark DataFrame Notebook (08)
-
-Notebook 08 implements Task T1 using the PySpark DataFrame API.
-
-The task analyzes road traffic collisions by grouping valid records according to:
-
-- Collision year
-- Speed limit
-- Collision severity
-
-The processing includes the following filtering conditions:
-
-- Collision year between 2021 and 2025.
-- Speed limit greater than zero.
-- Collision severity equal to 1, 2 or 3.
-
-The number of collisions is calculated for each group.
-
-### Execution Steps
-
-1. Load the raw collisions dataset and prepare the benchmark subsets if they do not already exist.
-2. Verify the input files using SHA-256 and file size.
-3. Initialize the Spark session and perform a warm-up operation.
-4. Read and process the data using the PySpark DataFrame API.
-5. Execute the benchmark three times for each input size.
-6. Validate every run against the corresponding Pandas reference results.
-7. Calculate execution time statistics and scalability.
-8. Save the results, visualization and execution summary log.
-9. Stop the Spark session.
-
-### Execution Environment
-
-| Component | Configuration |
-|---|---|
-| Python | 3.11.9 |
-| Java | 17 |
-| PySpark | 3.5.5 |
-| Spark Master | `local[*]` |
-| Shuffle Partitions | 200 |
-| Adaptive Query Execution | Enabled |
-| Runs per Input Size | 3 |
-| Input and Output Storage | Local file system |
-| Explicit Spark Caching | Not used |
-
-Running HDFS or YARN is not required for this notebook.
-
-The generated results are stored in `results/dataframe/`, and the execution summary is saved in `logs/spark/t1_pyspark_dataframe.log`.
-
-## Running the Benchmark Analysis Notebook (09)
-
-Notebook 09 combines the benchmark results of four processing methods:
-
-- Pandas
-- Hadoop MapReduce
-- PySpark RDD
-- PySpark DataFrame
-
-The comparison focuses on Task T1 across three input sizes:
-
-- 100,000 collision records
-- 250,000 collision records
-- Full collisions dataset (513,801 records)
-
-The notebook performs the following steps:
-
-1. Load and combine the benchmark performance summaries.
-2. Combine the individual execution times from all methods.
-3. Review output group counts and processed record counts.
-4. Verify the recorded correctness and validation results.
-5. Compare average execution times.
-6. Analyze scalability across the input sizes.
-7. Analyze the impact of the Hadoop combiner.
-8. Export the comparison tables and visualizations.
-
-The generated comparison results are saved in `results/benchmark/`.
-
-## Expected Results (Task T1)
-
-All methods must produce exactly the Pandas result. The processing notebooks stop with an error if their validation checks fail.
-
-| Input | Output groups | Valid records |
+| Notebook | Inputs / dependencies | Main outputs |
 |---|---|---|
-| `collisions_100000.csv` | 37 | 99,998 |
-| `collisions_250000.csv` | 90 | 249,997 |
-| full collisions file (513,801 rows) | 90 | 513,798 |
+| [01 – Dataset profiling](notebooks/01_dataset_profiling.ipynb) | Three raw CSV files | `docs/` profile, shape, key and missing-value reports |
+| [02 – Pandas processing](notebooks/02_pandas_processing.ipynb) | Three raw CSV files | `results/pandas/T1_full.csv` through `T4_full.csv` |
+| [03 – Pandas benchmark](notebooks/03_pandas_benchmark.ipynb) | Raw files and notebook 02 results | Benchmark subsets, input inventory, Pandas timings and results |
+| [04 – Data cleaning](notebooks/04_data_cleaning.ipynb) | Three raw CSV files | Three cleaned Parquet datasets |
+| [05 – EDA and visualization](notebooks/05_eda_and_visualization.ipynb) | Cleaned Parquet from 04 | Five analytical questions, Spark SQL validation, charts and mappings |
+| [06 – Hadoop MapReduce](notebooks/06_hadoop_mapreduce.ipynb) | HDFS/YARN, 03 inputs, Pandas reference results and Hadoop scripts | Hadoop T1 results, timings, counters, logs |
+| [07 – PySpark RDD](notebooks/07_pyspark_rdd.ipynb) | 03 inputs and Pandas reference results | RDD T1 results, timings, logs |
+| [08 – PySpark DataFrames](notebooks/08_pyspark_dataframes.ipynb) | Raw collisions, 03 inputs and Pandas reference results | DataFrame T1 results, timings, logs |
+| [09 – Benchmark analysis](notebooks/09_benchmark_analysis.ipynb) | Results from 03, 06, 07 and 08 | Combined performance and correctness results, charts |
+| [10 – Advanced analytics](notebooks/10_advanced_analytics_mllib.ipynb) | Cleaned collisions Parquet from 04 | Logistic Regression and Random Forest models, evaluation and comparison |
 
-Timings depend on the machine; the machine and software of every benchmark are recorded in `results/*/benchmark/*_environment.csv`.
+For a full reproduction, run 01–05 in order; then 06–08; then 09. Notebook 10 can run independently once the cleaned collisions data is available. The benchmark methods use equivalent raw inputs for T1, while EDA and ML use the cleaned data. The supplied raw, benchmark and cleaned files also allow the relevant notebooks to run without recreating every preceding output.
 
-## Benchmark Performance Results
+## 6. Reproducing Kaggle notebooks (04, 05 and 10)
 
-The following table shows the average execution time in seconds across three runs for each input size.
+The saved notebooks retain the original Kaggle input and output paths. They do **not** require access to private Kaggle datasets if the included files are used locally. For local execution, adjust only the path/configuration cells as follows, keeping the analytical logic unchanged.
 
-| Method | 100K Rows | 250K Rows | Full Dataset |
+### 04 – Data cleaning
+
+Replace the three input path assignments with:
+
+```python
+COLLISIONS_PATH = "../data/dft-road-casualty-statistics-collision-last-5-years.csv"
+VEHICLES_PATH = "../data/dft-road-casualty-statistics-vehicle-last-5-years.csv"
+CASUALTIES_PATH = "../data/dft-road-casualty-statistics-casualty-last-5-years.csv"
+```
+
+In the Parquet export cell, use:
+
+```python
+OUTPUT_DIR = "../data/cleaned_road_safety"
+```
+
+The initial `os.walk("/kaggle/input")` diagnostic is optional locally; change its root to `../data` or skip it. The export uses overwrite mode, so run it only against the intended project data directory.
+
+The cleaning notebook examines duplicates, missing data, invalid codes and ranges, converts selected special values into nulls, and constructs temporal, vehicle age and casualty role features. It retains the original row counts and saves the cleaned tables as Parquet. The final Spark shutdown is executed.
+
+### 05 – Exploratory data analysis
+
+Replace the `BASE_PATH` assignment with:
+
+```python
+BASE_PATH = "../data/cleaned_road_safety"
+```
+
+In the mapping export cell, set:
+
+```python
+output_dir = "../results/road_safety_mappings"
+zip_path = "../results/road_safety_mappings.zip"
+```
+
+Use the same `zip_path` value in the following ZIP validation cell. The initial Kaggle input diagnostic can be skipped or pointed at `../data`.
+
+The notebook uses PySpark DataFrames for filtering, grouping, joining and calculating severity proportions. In Q1 it registers the collisions DataFrame as a temporary view, executes a `spark.sql()` query for annual collision counts and checks that the SQL result matches the DataFrame result. It includes a visualization and interpretation for each of the five analytical questions, as well as practical recommendations.
+
+### 10 – Advanced analytics (MLlib)
+
+The full ML pipeline is contained in this one notebook. It does not require a separately downloaded Member 6 model or training output.
+
+Use the cleaned data included with the submission:
+
+```python
+BASE_PATH = "../data/cleaned_road_safety"
+```
+
+Change the two later output path assignments:
+
+```python
+OUTPUT_PATH = "../results/ml_data"
+SAVE_PATH = "../results/member6_outputs"
+```
+
+These directories are generated during training and model export. In the last code cell, replace the original `/kaggle/working/mllib_results` output paths with:
+
+```python
+import os
+
+ML_RESULTS_DIR = "../results/mllib"
+os.makedirs(ML_RESULTS_DIR, exist_ok=True)
+
+final_comparison.round(4).to_csv(f"{ML_RESULTS_DIR}/model_comparison.csv")
+rf_class_df.round(4).to_csv(f"{ML_RESULTS_DIR}/rf_class_metrics.csv", index=False)
+rf_tuning_df.round(4).to_csv(f"{ML_RESULTS_DIR}/rf_tuning.csv", index=False)
+imp_df.round(5).to_csv(f"{ML_RESULTS_DIR}/rf_feature_importances.csv", index=False)
+
+print("Results saved.")
+spark.stop()
+print("Spark session stopped.")
+```
+
+The initial `!pip install pyspark -q` cell is a Kaggle installation step. In a prepared local environment, skip that cell to retain the selected Spark version. Run all analytical cells in sequence. Training and tuning may take longer than the other notebooks, especially Random Forest.
+
+For execution on Kaggle instead, upload/attach the supplied raw or cleaned data as appropriate, point the input variables at the actual `/kaggle/input/...` directory, and retain the `/kaggle/working/...` output destinations. The original private input paths may not be accessible to another account.
+
+## 7. Hadoop HDFS storage
+
+The final integrated HDFS storage is documented in [hdfs_final_storage.txt](docs/hdfs_final_storage.txt) and [hdfs_final_sizes.txt](docs/hdfs_final_sizes.txt).
+
+```text
+/bda_project/
+├── raw/                 # Three original CSV files
+├── benchmark/           # 100k and 250k collision subsets
+│   └── related/         # Associated vehicle and casualty subsets
+├── processed/           # Cleaned Parquet datasets
+│   ├── collisions/
+│   ├── vehicles/
+│   └── casualties/
+└── results/
+    ├── pandas/          # T1_100000.csv, T1_250000.csv, T1_full.csv
+    ├── hadoop/
+    ├── rdd/
+    └── dataframe/
+```
+
+| HDFS directory | Recorded size |
+|---|---:|
+| `/bda_project/raw` | 243.2 MiB |
+| `/bda_project/benchmark` | 167.0 MiB |
+| `/bda_project/processed` | 73.7 MiB |
+| `/bda_project/results` | 13.9 KiB |
+
+The final listing records 36 files and 507,420,302 bytes in total (including the zero-byte Parquet `_SUCCESS` markers). The HDFS listing is evidence of the original storage layout; it does not require a new HDFS upload just to review the project.
+
+The MapReduce experiment itself used HDFS paths `/member4/input` and `/member4/output` on its execution machine. See [mapreduce_hdfs_storage.md](docs/mapreduce_hdfs_storage.md), [hdfs_storage_structure.txt](docs/hdfs_storage_structure.txt) and `docs/hdfs_storage/` for the original MapReduce commands and screenshots. These are distinct from the final integrated `/bda_project/` storage. The Pandas, RDD and DataFrame benchmarks used local storage in their recorded runs; the Kaggle notebooks used Kaggle storage. The final HDFS folder contains copies of the integrated datasets and benchmark outputs.
+
+### HDFS and MapReduce setup (06)
+
+Configure Hadoop in pseudo-distributed mode with HDFS and YARN. Start its services (`start-dfs.cmd` and `start-yarn.cmd` on Windows, or `start-dfs.sh` and `start-yarn.sh` on Linux, as appropriate for the installation). Verify from a terminal:
+
+```bash
+hadoop version
+jps
+hdfs dfs -ls /
+```
+
+Use the same terminal/environment to launch Jupyter, so the Hadoop commands and Python executable are available to the notebook. In notebook 06, review the configuration cell:
+
+| Setting | Original value / purpose |
+|---|---|
+| `STREAMING_JAR` | `C:\hadoop\share\hadoop\tools\lib\hadoop-streaming-3.2.4.jar`; adapt to the installed Hadoop Streaming JAR |
+| `PYTHON_CMD` | `python`; use the command available to the Hadoop tasks |
+| `HDFS_INPUT_DIR` | `/member4/input` |
+| `HDFS_OUTPUT_DIR` | `/member4/output` |
+| `NUM_REDUCERS` | 1 |
+| `RUNS` | 3 |
+
+The notebook can locate a Streaming JAR under `HADOOP_HOME` if its original path is absent. The notebook tests the mapper/reducer, uploads the inputs to HDFS, submits the streaming jobs, verifies results against Pandas, records job counters and timings, and runs the combiner comparison. It deletes existing job-specific output directories before rerunning those jobs; use dedicated project HDFS paths.
+
+To recreate the integrated storage on a new HDFS installation, upload the three raw CSVs from `data/` to `/bda_project/raw`, `data/benchmark/` (including `related/`) to `/bda_project/benchmark`, and the three Parquet directories to `/bda_project/processed`. Copy each method's `benchmark/T1_100000.csv`, `benchmark/T1_250000.csv` and `T1_full.csv` to its matching HDFS results subdirectory. Use `hdfs dfs -mkdir -p` and `hdfs dfs -put` for these uploads, followed by `hdfs dfs -ls -R /bda_project` and `hdfs dfs -du -h /bda_project` to document the restored layout. On Windows, a local `file:///D:/...` source URI from a path without spaces can be used if Hadoop cannot resolve the original local path.
+
+## 8. Distributed processing and performance evaluation
+
+The common benchmark task (T1) counts recorded collisions by `collision_year`, `speed_limit` and `collision_severity` after filtering the year to 2021–2025, speed limit to positive values and severity to codes 1, 2 or 3. Pandas also implements additional analytical tasks T2–T4, which are not part of the four-method T1 timing comparison.
+
+All four methods use the same three T1 input scopes: 100,000 rows, 250,000 rows and the full collision file (513,801 rows). The samples contain the first N collision rows; related subsets used by the additional Pandas tasks contain matching collision identifiers. Input files are verified against the recorded SHA-256 inventory.
+
+### Correctness
+
+| Input scope | Valid collisions | Output groups |
+|---|---:|---:|
+| 100,000 rows | 99,998 | 37 |
+| 250,000 rows | 249,997 | 90 |
+| Full collision file | 513,798 | 90 |
+
+All 12 method/scope combinations passed the recorded correctness checks in [benchmark_correctness.csv](results/benchmark/benchmark_correctness.csv). The stored T1 result tables match across Pandas, Hadoop MapReduce, PySpark RDD and PySpark DataFrames.
+
+### Average execution time
+
+Each main benchmark consists of three recorded runs per input size. Times below are in seconds.
+
+| Method | 100K | 250K | Full |
 |---|---:|---:|---:|
 | Pandas | 0.150 | 0.312 | 0.596 |
 | Hadoop MapReduce | 52.568 | 55.235 | 58.699 |
 | PySpark RDD | 7.051 | 7.161 | 11.515 |
 | PySpark DataFrame | 0.705 | 0.988 | 0.862 |
 
-All four methods passed the recorded correctness checks. The Hadoop MapReduce, PySpark RDD and PySpark DataFrame results matched the corresponding Pandas reference results.
+Source: [benchmark_comparison.csv](results/benchmark/benchmark_comparison.csv) and [benchmark_timings.csv](results/benchmark/benchmark_timings.csv).
 
-Pandas achieved the lowest execution time for the tested datasets, while PySpark DataFrame performed faster than PySpark RDD and Hadoop MapReduce.
+![Execution time comparison](results/benchmark/execution_time_comparison.png)
 
-### Execution Time Comparison
+![Execution time by input size](results/benchmark/execution_time_bar_chart.png)
 
-![Execution Time Comparison](results/benchmark/execution_time_comparison.png)
+Pandas had the lowest measured execution time for the tested inputs. PySpark DataFrames had the lowest times among the tested distributed-processing implementations. The benchmarks do not establish a universal performance ranking.
 
-The chart compares the average execution time of the four methods across the three input sizes using a logarithmic scale.
+### Scalability
 
-### Execution Time by Input Size
-
-![Execution Time by Input Size](results/benchmark/execution_time_bar_chart.png)
-
-The grouped bar chart provides a direct comparison between the four processing methods for each input size.
-
-## Scalability Analysis
-
-Scalability was evaluated by comparing the increase in input size with the increase in average execution time between the 100K dataset and the full dataset.
-
-| Method | Input Growth | Execution Time Growth |
+| Method | Input growth | Execution time growth |
 |---|---:|---:|
 | Pandas | 5.14x | 3.98x |
 | Hadoop MapReduce | 5.14x | 1.12x |
 | PySpark RDD | 5.14x | 1.63x |
 | PySpark DataFrame | 5.14x | 1.22x |
 
-![Scalability Comparison](results/benchmark/scalability_comparison.png)
+![Scalability comparison](results/benchmark/scalability_comparison.png)
 
-The input size increased by approximately 5.14 times, while the PySpark DataFrame execution time increased by approximately 1.22 times.
+The DataFrame full-scope time was slightly lower than its 250K time. Runtime variability or operating-system caching may have contributed, but the cause was not established. A smaller time-growth ratio does not by itself mean a method is faster overall.
 
-The DataFrame benchmark recorded a slightly lower average execution time for the full dataset than for the 250K dataset. Runtime variability and caching at the operating system level may have contributed to this observation, but the exact cause was not established.
+### Hadoop combiner
 
-The scalability ratios should be considered together with absolute execution times. A lower execution time growth ratio does not necessarily mean that a method is faster overall.
-
-## Hadoop Combiner Analysis
-
-The Hadoop benchmark also evaluates the effect of using a combiner before the reduce phase.
-
-| Metric | Without Combiner | With Combiner |
+| Metric | Without combiner | With combiner |
 |---|---:|---:|
-| Execution Time (seconds) | 60.991 | 59.056 |
-| Reducer Input Records | 513,798 | 180 |
-| Reduce Shuffle Bytes | 7,193,184 | 2,952 |
+| Execution time (seconds) | 60.991 | 59.056 |
+| Reducer input records | 513,798 | 180 |
+| Reduce shuffle bytes | 7,193,184 | 2,952 |
 
-![Hadoop Combiner Impact](results/benchmark/hadoop_combiner_impact.png)
+![Hadoop combiner impact](results/benchmark/hadoop_combiner_impact.png)
 
 The combiner reduced the number of records sent to the reducer and the amount of shuffled data by approximately 99.96%.
 
@@ -356,6 +371,7 @@ Therefore, the results describe performance under the tested conditions rather t
 - `results/<method>/benchmark/` - per-method `*_timings.csv`, `*_performance_summary.csv`, `*_scalability.csv`, `*_validation.csv` and `*_environment.csv`.
 - `results/dataframe/` - DataFrame processing results, benchmark tables and scalability visualization.
 - `results/benchmark/` - combined benchmark tables, correctness checks, execution time charts, scalability comparison and Hadoop combiner analysis.
+- `docs/hdfs_storage.md` - HDFS layout, commands and screenshots.
 
 ## Troubleshooting
 
@@ -369,254 +385,22 @@ Therefore, the results describe performance under the tested conditions rather t
 - **Relative path errors:** make sure the notebooks remain inside the `notebooks/` directory and that the working directory is configured correctly.
 
 
-## Advanced Analytics (Machine Learning Using PySpark MLlib)
+## Advanced Analytics (PySpark MLlib)
 
-## 1. Overview
+This phase focuses on predicting road collision severity using PySpark MLlib.
 
-The objective of Phase 4 is to apply distributed machine learning techniques using Apache Spark MLlib to predict road collision severity.
+Two machine learning classification algorithms were implemented and compared:
+- Multinomial Logistic Regression
+- Random Forest
 
-The prediction problem is a multi-class classification task with three possible outcomes:
+The preprocessing pipeline included handling missing values, encoding categorical features, assembling feature vectors, and addressing class imbalance using class weights.
 
-- *Fatal:* Collision resulting in fatal severity.
-- *Serious:* Collision resulting in serious severity.
-- *Slight:* Collision resulting in slight severity.
+The models were evaluated using Accuracy, Precision, Recall, Weighted F1-score, Macro F1-score, and confusion matrices.
 
-The dataset contains *513,801 collision records*. The target distribution is highly imbalanced:
+**Main Results:**
+- Random Forest achieved a weighted F1-score of 0.6707.
+- Logistic Regression achieved a Fatal collision recall of 0.3150.
+- Random Forest achieved the highest Macro F1-score of 0.3675.
+- Class weighting improved the detection of minority severity classes compared with the majority-class baseline.
 
-| Severity | Records | Percentage |
-|---|---:|---:|
-| Fatal | 7,553 | 1.47% |
-| Serious | 116,813 | 22.73% |
-| Slight | 389,435 | 75.79% |
-
-Because Slight collisions represent the majority of the dataset, predicting only the majority class would produce misleadingly high accuracy. Therefore, the project focuses on evaluating minority-class detection alongside overall model performance.
-
-## 2. Data Preparation and Feature Engineering
-
-Twelve input features were selected for machine learning:
-
-*Numerical features:*
-- Speed limit
-- Hour of collision
-
-*Categorical features:*
-- Road type
-- First road class
-- Junction detail
-- Junction control
-- Light conditions
-- Weather conditions
-- Road surface conditions
-- Urban or rural area
-- Month
-- Day of the week
-
-The dataset was divided using stratified sampling into approximately 80% training data and 20% testing data.
-
-- Training records: 411,034
-- Testing records: 102,767
-
-A PySpark MLlib preprocessing pipeline was developed to prepare the features:
-
-1. Median imputation was used to handle missing numerical values.
-2. StringIndexer converted categorical variables into numerical indices.
-3. OneHotEncoder transformed categorical variables into encoded vectors.
-4. VectorAssembler combined all processed variables into one feature vector.
-
-The original 12 features were transformed into a final *95-dimensional feature vector*.
-
-The preprocessing pipeline was fitted using the training data and then applied to the testing data.
-
-## 3. Handling Class Imbalance
-
-Since Fatal collisions represent only 1.47% of the dataset, class imbalance was addressed using inverse-frequency class weighting.
-
-This approach assigns higher importance to minority-class records during model training without removing or duplicating observations.
-
-Different weighting strengths (Alpha = 0, 0.25, 0.50, 0.75, and 1.00) were tested using Logistic Regression.
-
-Alpha = 0.75 was selected because it provided a reasonable balance between weighted F1-score and the detection of Fatal and Serious collisions.
-
-The experiments showed that increasing class weighting generally improved minority-class recall, although excessive weighting reduced overall accuracy.
-
-## 4. Machine Learning Models
-
-Two classification algorithms were implemented and compared.
-
-### 4.1 Multinomial Logistic Regression
-
-The first model was Multinomial Logistic Regression, configured for three-class classification.
-
-The selected configuration used:
-- Maximum iterations: 100
-- Regularization parameter: 0.01
-- Elastic Net parameter: 0.0
-- Class weighting strength: Alpha = 0.75
-- Standardization: Enabled
-
-The initial and optimized configurations were evaluated to understand the impact of class weighting.
-
-The optimized model achieved:
-- Accuracy: 68.00%
-- Weighted F1-score: 0.6608
-- Macro F1-score: 0.3644
-- Fatal recall: 0.3150
-- Serious recall: 0.1272
-
-The confusion matrix showed that the model improved the identification of Fatal and Serious collisions compared with the majority-class baseline, although many records were still classified as Slight.
-
-### 4.2 Random Forest Classifier
-
-The second model was Random Forest, selected because it can capture nonlinear relationships and interactions between features.
-
-Hyperparameter tuning was performed using validation data. Three configurations were tested, each containing 40 decision trees, with maximum depths of 8, 12, and 16.
-
-Macro F1-score was used as the main selection metric because it gives equal importance to all three severity classes.
-
-The best configuration was:
-- Number of trees: 40
-- Maximum depth: 16
-- Subsampling rate: 0.7
-- Random seed: 42
-- Class weighting strength: Alpha = 0.75
-
-The final model achieved:
-- Accuracy: 70.83%
-- Weighted F1-score: 0.6707
-- Macro F1-score: 0.3675
-- Fatal recall: 0.2372
-- Serious recall: 0.1090
-
-Random Forest achieved slightly better overall classification balance than Logistic Regression, although its ability to identify Fatal collisions was lower.
-
-## 5. Model Evaluation and Comparison
-
-The three approaches were evaluated on the same test dataset.
-
-| Metric | Majority Baseline | Logistic Regression | Random Forest |
-|---|---:|---:|---:|
-| Accuracy | 0.7586 | 0.6800 | 0.7083 |
-| Weighted F1 | 0.6544 | 0.6608 | 0.6707 |
-| Macro F1 | 0.2876 | 0.3644 | 0.3675 |
-| Fatal Recall | 0.0000 | 0.3150 | 0.2372 |
-| Serious Recall | 0.0000 | 0.1272 | 0.1090 |
-
-The results demonstrate that accuracy alone is not a reliable evaluation measure for this dataset.
-
-Although the majority baseline achieved the highest accuracy, it failed to identify any Fatal or Serious collisions. Both machine learning models improved minority-class detection.
-
-Random Forest achieved the highest Weighted F1 and Macro F1 scores, while Logistic Regression achieved the highest Fatal and Serious recall among the two trained models.
-
-## 6. Visualizations and Their Findings
-
-The notebook includes several visualizations to explain model behavior and compare performance.
-
-### 6.1 Logistic Regression Performance Comparison
-
-The comparison chart illustrates the effect of class weighting on Logistic Regression.
-
-The optimized model improved minority-class detection compared with the initial model. However, full inverse-frequency weighting produced excessive false-positive predictions, demonstrating the importance of selecting an appropriate weighting strength.
-
-### 6.2 Impact of Class Weighting
-
-The class-weighting experiment shows how changing Alpha affects model performance.
-
-As Alpha increases, Fatal and Serious recall improve considerably, while accuracy eventually decreases. Alpha = 0.75 was selected as a compromise between overall performance and minority-class detection.
-
-### 6.3 Logistic Regression Confusion Matrix
-
-The normalized confusion matrix provides a clearer view of classification performance for each actual severity class.
-
-Approximately:
-- 63.9% of Fatal collisions were correctly classified.
-- 29.8% of Serious collisions were correctly classified.
-- 49.5% of Slight collisions were correctly classified.
-
-This demonstrates the improvement achieved through class weighting, although confusion between severity categories remains significant.
-
-### 6.4 Random Forest Confusion Matrix
-
-The Random Forest confusion matrix shows the number of correct and incorrect predictions for each class.
-
-The model correctly classified 357 Fatal collisions, 2,540 Serious collisions, and 69,892 Slight collisions.
-
-The largest number of correct predictions belongs to the Slight category, reflecting its dominance in the dataset.
-
-### 6.5 Model Comparison
-
-The final comparison chart demonstrates that Random Forest achieved the highest Macro F1 and Weighted F1 scores.
-
-Logistic Regression performed better in Fatal and Serious recall, making the choice between the two models dependent on the evaluation objective.
-
-### 6.6 Random Forest Feature Importance
-
-Feature importance was calculated to identify the variables that contributed most to Random Forest predictions.
-
-The leading features were:
-
-1. Speed limit
-2. Hour of collision
-3. Urban or rural area categories
-4. Light conditions
-5. Junction control
-6. Road type
-7. Junction details
-8. First road class
-
-Speed limit and hour had the highest importance values, approximately 0.106 and 0.102, respectively.
-
-These results suggest that road speed limits and collision timing are important predictive variables in the model. However, feature importance represents predictive association and does not establish causation.
-
-## 7. Analytical Insights
-
-The analysis produced several important findings:
-
-1. *Class imbalance is a major challenge:* Slight collisions account for approximately 75.79% of the dataset, while Fatal collisions represent only 1.47%.
-
-2. *Accuracy can be misleading:* The majority baseline achieved 75.86% accuracy but failed to identify Fatal and Serious collisions.
-
-3. *Class weighting improves minority-class detection:* Applying class weights allowed Logistic Regression to identify collisions belonging to less frequent severity categories.
-
-4. *Random Forest provides better overall classification balance:* It achieved the highest Macro F1-score (0.3675) and Weighted F1-score (0.6707).
-
-5. *Speed limit and collision timing are important predictive features:* These variables ranked highest in the Random Forest feature-importance analysis.
-
-6. *Serious collisions remain difficult to predict:* Both trained models achieved relatively low recall for this category, indicating that further improvements are necessary.
-
-## 8. Recommendations
-
-Based on the machine learning results, the following recommendations are proposed:
-
-1. Continue experimenting with class weighting and other imbalance-handling techniques to improve the identification of Fatal and Serious collisions.
-
-2. Include additional relevant information, such as more detailed weather, vehicle, road, and environmental characteristics, where available.
-
-3. Use Macro F1-score and class-specific recall alongside accuracy when evaluating future models.
-
-4. Consider further hyperparameter tuning and alternative classification algorithms to improve prediction performance.
-
-5. Use the identified important features to guide further investigation into road safety conditions, without treating predictive associations as proof of causation.
-
-## 9. Limitations
-
-Several limitations affect the results:
-
-- The dataset is highly imbalanced, making minority-class prediction difficult.
-- Both models struggle to identify Serious collisions accurately.
-- Fatal predictions have relatively low precision, meaning many predicted Fatal cases are incorrect.
-- The selected features may not capture every factor influencing collision severity.
-- Logistic Regression may not capture complex nonlinear relationships.
-- Feature importance does not establish causal relationships.
-- The test data was used in an earlier preliminary evaluation, so it is not a completely untouched final holdout. This limits the strength of generalization claims.
-
-## 10. Conclusion
-
-Phase 4 successfully implemented two machine learning classification algorithms using Apache Spark MLlib to predict road collision severity.
-
-The preprocessing pipeline transformed the original dataset into machine-learning-ready features, while class weighting was applied to address the imbalance between severity categories.
-
-Random Forest achieved the best overall Weighted F1 and Macro F1 scores, whereas Logistic Regression achieved better recall for Fatal and Serious collisions.
-
-The results demonstrate the importance of evaluating multiple metrics rather than relying on accuracy alone. Although both models provide useful predictive insights, further improvements in minority-class detection, feature engineering, and independent validation are required before practical deployment.
-
-The final notebook also saves the model comparison results, class-level evaluation metrics, tuning results, and feature importances for reproducibility and further analysis.
+The results, model comparisons, evaluation metrics, and feature importances were saved for further analysis and reporting.
