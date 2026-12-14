@@ -74,7 +74,6 @@ repo/
 │   ├── 09_benchmark_analysis.ipynb
 │   └── 10_advanced_analytics_mllib.ipynb
 ├── scripts/
-│   ├── pandas_benchmark.py           # Standalone Pandas T1 helper
 │   └── hadoop/
 │       ├── mapper.py
 │       └── reducer.py               # Also used as combiner
