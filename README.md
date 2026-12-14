@@ -150,7 +150,7 @@ Notebook 05 reads the cleaned Parquet files written by notebook 04, so run 04 fi
 | 07 | `07_pyspark_rdd` | subsets from 03, `results/pandas/` | `results/rdd/`, `logs/spark/` |
 | 08 | `08_pyspark_dataframes` | raw collisions CSV, benchmark subsets and Pandas reference results | `results/dataframe/`, `logs/spark/` |
 | 09 | `09_benchmark_analysis` | benchmark results from notebooks 03, 06, 07 and 08 | `results/benchmark/` |
-| 10 | MLlib models and comparison | added by the other team members | `results/mllib/` |
+| 10 | `10_advanced_analytics_mllib` | added by the other team members | `results/mllib/` |
 
 Notebooks 01-05 can be run in order. Notebooks 06, 07 and 08 are independent of each other, but all validate their results against the Pandas results from notebooks 02 and 03.
 
