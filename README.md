@@ -12,6 +12,8 @@ The problem definition, five analytical questions and Five Vs discussion are ava
 
 **Official source:** [Road Safety Open Data (GOV.UK)](https://www.gov.uk/government/statistical-data-sets/road-safety-open-data).
 
+The Collisions table records collision location, date, time, road and environmental conditions; Vehicles describes the vehicles involved; Casualties describes the people injured or killed and their recorded outcomes.
+
 | Table | Raw rows | Raw columns | Cleaned columns | Raw size (bytes) |
 |---|---:|---:|---:|---:|
 | Collisions | 513,801 | 44 | 54 | 97,669,586 |
@@ -21,7 +23,7 @@ The problem definition, five analytical questions and Five Vs discussion are ava
 
 The raw CSV files total approximately **255.02 MB (243.20 MiB)**. The sum of rows includes three related tables, not 2,103,887 distinct collisions. The tables are related by `collision_index`; vehicle-level joins involving casualties also use `vehicle_reference` where needed.
 
-The submission includes the original CSV files, benchmark subsets and cleaned Parquet datasets under `data/`. No additional download is necessary to use the supplied snapshot. If restoring missing raw files, use the same five-year snapshot; a newer release from the official website may not match the benchmark hashes. The original project download reference is [Google Drive – Raw Datasets](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing); access to this link is not needed for the supplied archive.
+The supplied submission archive includes the original CSV files, benchmark subsets and cleaned Parquet datasets under `data/`. No additional download is necessary when using that archive. The GitHub repository does not track `data/`; if cloning the repository, restore those files from the submission archive or download the original three CSVs into `data/`. If restoring missing raw files, use the same five-year snapshot; a newer release from the official website may not match the benchmark hashes. The original project download reference is [Google Drive – Raw Datasets](https://drive.google.com/drive/folders/1t70sS1lZ2XzOpe8lJcERM-wc-YxyVbFw?usp=sharing); access to this link is not needed for the supplied archive.
 
 See [dataset_profile.md](docs/dataset_profile.md), [dataset_shapes.csv](docs/dataset_shapes.csv) and [benchmark_input_inventory.csv](results/pandas/benchmark/benchmark_input_inventory.csv) for profiling results, exact file sizes and SHA-256 hashes.
 
@@ -47,6 +49,14 @@ repo/
 │       ├── vehicles/                # Parquet
 │       └── casualties/               # Parquet
 ├── docs/                            # Dataset profiling and HDFS evidence
+│   ├── dataset_profile.md
+│   ├── dataset_dictionary.csv
+│   ├── dataset_shapes.csv
+│   ├── missing_values_report.csv
+│   ├── key_uniqueness_report.csv
+│   ├── relationship_columns.csv
+│   ├── relationship_integrity_report.csv
+│   ├── collision_year_distribution.csv
 │   ├── hdfs_final_storage.txt
 │   ├── hdfs_final_sizes.txt
 │   ├── hdfs_storage_structure.txt
@@ -74,13 +84,14 @@ repo/
 │   ├── rdd/
 │   ├── dataframe/
 │   ├── benchmark/                   # Combined timing and correctness tables/charts
+│   ├── mllib/                       # ML evaluation CSVs and six saved visualizations
 │   └── road_safety_mappings/         # Code-to-label lookup tables
 └── logs/
     ├── hadoop/
     └── spark/
 ```
 
-The EDA visualizations, ML model comparisons, confusion matrices and feature importance chart are preserved in the executed notebooks. The ML notebook also contains code to export its results and model artifacts; those generated files are not separately included in this archive.
+The EDA visualizations, ML model comparisons, confusion matrices and feature importance chart are preserved in the executed notebooks. The ML comparison, tuning, class metrics, feature importance CSVs and six ML figures are also available in `results/mllib/`. The trained model artifacts and intermediate ML training datasets can be regenerated from notebook 10 and are not required to review its saved outputs.
 
 ## 4. Environment and setup
 
@@ -100,7 +111,14 @@ Exact benchmark environments are recorded in the `*_environment.csv` files under
 
 ### Local setup
 
-Open a terminal in the extracted `repo/` directory. Python 3.11 and Java 17 are a recommended starting point for local Spark reproduction. Hadoop 3.2.4 with Java 8 was used for the original MapReduce experiment; use the Java version appropriate for the selected Hadoop installation.
+Open a terminal in the extracted `repo/` directory. Python 3.10 or 3.11 is recommended for the Spark 3.5.5 benchmarks; Python 3.11 and Java 17 are a recommended starting point for local Spark reproduction. Spark 3.5.5 supports Java 8, 11 and 17 (use a compatible JDK release); Spark 4.0.4 requires a newer Java runtime, so use Java 17 for that environment. Hadoop 3.2.4 with Java 8 was used for the original MapReduce experiment; use the Java version appropriate for the selected Hadoop installation.
+
+If working from GitHub instead of the supplied submission archive, clone the repository first:
+
+```bash
+git clone https://github.com/mernahawas48-creator/Big_Data_Project.git
+cd Big_Data_Project
+```
 
 Create a virtual environment and install the Python dependencies:
 
@@ -145,7 +163,7 @@ The notebooks already contain executed outputs. They can be reviewed directly wi
 | [09 – Benchmark analysis](notebooks/09_benchmark_analysis.ipynb) | Results from 03, 06, 07 and 08 | Combined performance and correctness results, charts |
 | [10 – Advanced analytics](notebooks/10_advanced_analytics_mllib.ipynb) | Cleaned collisions Parquet from 04 | Logistic Regression and Random Forest models, evaluation and comparison |
 
-For a full reproduction, run 01–05 in order; then 06–08; then 09. Notebook 10 can run independently once the cleaned collisions data is available. The benchmark methods use equivalent raw inputs for T1, while EDA and ML use the cleaned data. The supplied raw, benchmark and cleaned files also allow the relevant notebooks to run without recreating every preceding output.
+For a full reproduction, run 01–05 in order; then 06–08; then 09. Notebook 10 can run independently once the cleaned collisions data is available. The benchmark methods use equivalent raw inputs for T1, while EDA and ML use the cleaned data. The supplied raw, benchmark and cleaned files also allow the relevant notebooks to run without recreating every preceding output. If the benchmark subsets are missing, notebook 03 creates `data/benchmark/collisions_100000.csv` and `data/benchmark/collisions_250000.csv` from the first N rows of the raw collisions file. Notebooks 06, 07 and 08 verify equivalent inputs against the recorded SHA-256 inventory and metadata.
 
 ## 6. Reproducing Kaggle notebooks (04, 05 and 10)
 
@@ -281,7 +299,7 @@ Use the same terminal/environment to launch Jupyter, so the Hadoop commands and 
 | `NUM_REDUCERS` | 1 |
 | `RUNS` | 3 |
 
-The notebook can locate a Streaming JAR under `HADOOP_HOME` if its original path is absent. The notebook tests the mapper/reducer, uploads the inputs to HDFS, submits the streaming jobs, verifies results against Pandas, records job counters and timings, and runs the combiner comparison. It deletes existing job-specific output directories before rerunning those jobs; use dedicated project HDFS paths.
+The notebook can locate a Streaming JAR under `HADOOP_HOME` if its original path is absent. Section 3 tests `mapper.py` and `reducer.py` with plain Python pipes; `reducer.py` serves as both reducer and combiner. The main benchmark jobs took roughly one minute per run in the recorded Hadoop environment. The notebook tests the mapper/reducer, uploads the inputs to HDFS, submits the streaming jobs, verifies results against Pandas, records job counters and timings, and runs the combiner comparison. It deletes existing job-specific output directories before rerunning those jobs; use dedicated project HDFS paths.
 
 To recreate the integrated storage on a new HDFS installation, upload the three raw CSVs from `data/` to `/bda_project/raw`, `data/benchmark/` (including `related/`) to `/bda_project/benchmark`, and the three Parquet directories to `/bda_project/processed`. Copy each method's `benchmark/T1_100000.csv`, `benchmark/T1_250000.csv` and `T1_full.csv` to its matching HDFS results subdirectory. Use `hdfs dfs -mkdir -p` and `hdfs dfs -put` for these uploads, followed by `hdfs dfs -ls -R /bda_project` and `hdfs dfs -du -h /bda_project` to document the restored layout. On Windows, a local `file:///D:/...` source URI from a path without spaces can be used if Hadoop cannot resolve the original local path.
 
@@ -290,6 +308,82 @@ To recreate the integrated storage on a new HDFS installation, upload the three 
 The common benchmark task (T1) counts recorded collisions by `collision_year`, `speed_limit` and `collision_severity` after filtering the year to 2021–2025, speed limit to positive values and severity to codes 1, 2 or 3. Pandas also implements additional analytical tasks T2–T4, which are not part of the four-method T1 timing comparison.
 
 All four methods use the same three T1 input scopes: 100,000 rows, 250,000 rows and the full collision file (513,801 rows). The samples contain the first N collision rows; related subsets used by the additional Pandas tasks contain matching collision identifiers. Input files are verified against the recorded SHA-256 inventory.
+
+### Running the PySpark DataFrame Notebook (08)
+
+Notebook 08 implements Task T1 using the PySpark DataFrame API.
+
+The task analyzes road traffic collisions by grouping valid records according to:
+
+- Collision year
+- Speed limit
+- Collision severity
+
+The processing includes the following filtering conditions:
+
+- Collision year between 2021 and 2025.
+- Speed limit greater than zero.
+- Collision severity equal to 1, 2 or 3.
+
+The number of collisions is calculated for each group.
+
+#### Execution Steps
+
+1. Load the raw collisions dataset and prepare the benchmark subsets if they do not already exist.
+2. Verify the input files using SHA-256 and file size.
+3. Initialize the Spark session and perform a warm-up operation.
+4. Read and process the data using the PySpark DataFrame API.
+5. Execute the benchmark three times for each input size.
+6. Validate every run against the corresponding Pandas reference results.
+7. Calculate execution time statistics and scalability.
+8. Save the results, visualization and execution summary log.
+9. Stop the Spark session.
+
+#### Execution Environment
+
+| Component | Configuration |
+|---|---|
+| Python | 3.11.9 |
+| Java | 17 |
+| PySpark | 3.5.5 |
+| Spark Master | `local[*]` |
+| Shuffle Partitions | 200 |
+| Adaptive Query Execution | Enabled |
+| Runs per Input Size | 3 |
+| Input and Output Storage | Local file system |
+| Explicit Spark Caching | Not used |
+
+Running HDFS or YARN is not required for this notebook.
+
+The generated results are stored in `results/dataframe/`, and the execution summary is saved in `logs/spark/t1_pyspark_dataframe.log`.
+
+### Running the Benchmark Analysis Notebook (09)
+
+Notebook 09 combines the benchmark results of four processing methods:
+
+- Pandas
+- Hadoop MapReduce
+- PySpark RDD
+- PySpark DataFrame
+
+The comparison focuses on Task T1 across three input sizes:
+
+- 100,000 collision records
+- 250,000 collision records
+- Full collisions dataset (513,801 records)
+
+The notebook performs the following steps:
+
+1. Load and combine the benchmark performance summaries.
+2. Combine the individual execution times from all methods.
+3. Review output group counts and processed record counts.
+4. Verify the recorded correctness and validation results.
+5. Compare average execution times.
+6. Analyze scalability across the input sizes.
+7. Analyze the impact of the Hadoop combiner.
+8. Export the comparison tables and visualizations.
+
+The generated comparison results are saved in `results/benchmark/`.
 
 ### Correctness
 
@@ -316,7 +410,11 @@ Source: [benchmark_comparison.csv](results/benchmark/benchmark_comparison.csv) a
 
 ![Execution time comparison](results/benchmark/execution_time_comparison.png)
 
+The line chart compares mean execution times on a logarithmic scale.
+
 ![Execution time by input size](results/benchmark/execution_time_bar_chart.png)
+
+The grouped bar chart compares the four methods directly for each input size.
 
 Pandas had the lowest measured execution time for the tested inputs. PySpark DataFrames had the lowest times among the tested distributed-processing implementations. The benchmarks do not establish a universal performance ranking.
 
@@ -370,33 +468,276 @@ Practical recommendations in the notebook include investigating peak-hour and hi
 
 These are associations and proportions among recorded collisions, vehicle involvements or casualties, as appropriate. They are not exposure-adjusted crash risk estimates and do not establish causation.
 
-## 10. Advanced analytics (PySpark MLlib)
+## 10. Advanced analytics (Machine Learning Using PySpark MLlib)
 
-Notebook 10 classifies recorded collisions into Fatal, Serious and Slight severity classes using Multinomial Logistic Regression and Random Forest. The preprocessing pipeline handles missing values, encodes categorical features and assembles feature vectors. Class weighting addresses imbalance, and the models are compared against a majority-class baseline. Both final models are evaluated on the same test data.
+### 10.1 Overview
 
-### Recorded model comparison
+The objective of Phase 4 is to apply distributed machine learning techniques using Apache Spark MLlib to predict road collision severity.
 
-| Model | Accuracy | Weighted F1 | Macro F1 | Fatal recall | Serious recall |
-|---|---:|---:|---:|---:|---:|
-| Majority baseline | 0.7586 | 0.6544 | 0.2876 | 0.0000 | 0.0000 |
-| Logistic Regression (alpha = 0.75) | 0.6800 | 0.6608 | 0.3644 | 0.3150 | 0.1272 |
-| Random Forest | 0.7083 | 0.6707 | 0.3675 | 0.2372 | 0.1090 |
+The prediction problem is a multi-class classification task with three possible outcomes:
 
-Random Forest has the highest recorded weighted and macro F1-scores, while Logistic Regression has higher fatal and serious recall and shorter recorded training/prediction times. Both models improve macro F1 over the majority baseline, but neither exceeds its accuracy. Serious-class recall remains low.
+- *Fatal:* Collision resulting in fatal severity.
+- *Serious:* Collision resulting in serious severity.
+- *Slight:* Collision resulting in slight severity.
 
-The notebook includes the class-level metrics, confusion matrices, tuning results and Random Forest feature importances. The test set was used for preliminary evaluation during Logistic Regression development and is not a completely untouched holdout, as noted in the notebook. The results should therefore be treated as exploratory severity classification, not as a validated operational prediction system or a causal explanation of crash severity.
+The dataset contains *513,801 collision records*. The target distribution is highly imbalanced:
 
-The final code cell exports `model_comparison.csv`, `rf_class_metrics.csv`, `rf_tuning.csv` and `rf_feature_importances.csv` when executed. The original exported files are not bundled separately; the recorded values and visualizations are available directly in the notebook.
+| Severity | Records | Percentage |
+|---|---:|---:|
+| Fatal | 7,553 | 1.47% |
+| Serious | 116,813 | 22.73% |
+| Slight | 389,435 | 75.79% |
+
+Because Slight collisions represent the majority of the dataset, predicting only the majority class would produce misleadingly high accuracy. Therefore, the project focuses on evaluating minority-class detection alongside overall model performance.
+
+### 10.2 Data Preparation and Feature Engineering
+
+Twelve input features were selected for machine learning:
+
+*Numerical features:*
+- Speed limit
+- Hour of collision
+
+*Categorical features:*
+- Road type
+- First road class
+- Junction detail
+- Junction control
+- Light conditions
+- Weather conditions
+- Road surface conditions
+- Urban or rural area
+- Month
+- Day of the week
+
+The dataset was divided using stratified sampling into approximately 80% training data and 20% testing data.
+
+- Training records: 411,034
+- Testing records: 102,767
+
+A PySpark MLlib preprocessing pipeline was developed to prepare the features:
+
+1. Median imputation was used to handle missing `speed_limit` values; `hour` was passed directly into the feature assembler.
+2. StringIndexer converted categorical variables into numerical indices.
+3. OneHotEncoder transformed categorical variables into encoded vectors.
+4. VectorAssembler combined all processed variables into one feature vector.
+
+The original 12 features were transformed into a final *95-dimensional feature vector*.
+
+The preprocessing pipeline was fitted using the training data and then applied to the testing data.
+
+### 10.3 Handling Class Imbalance
+
+Since Fatal collisions represent only 1.47% of the dataset, class imbalance was addressed using inverse-frequency class weighting.
+
+This approach assigns higher importance to minority-class records during model training without removing or duplicating observations.
+
+Different weighting strengths (Alpha = 0, 0.25, 0.50, 0.75, and 1.00) were tested using Logistic Regression.
+
+Alpha = 0.75 was selected because it provided a reasonable balance between weighted F1-score and the detection of Fatal and Serious collisions.
+
+The experiments showed that increasing class weighting generally improved minority-class recall, although excessive weighting reduced overall accuracy.
+
+### 10.4 Machine Learning Models
+
+Two classification algorithms were implemented and compared.
+
+#### 10.4.1 Multinomial Logistic Regression
+
+The first model was Multinomial Logistic Regression, configured for three-class classification.
+
+The selected configuration used:
+- Maximum iterations: 100
+- Regularization parameter: 0.01
+- Elastic Net parameter: 0.0
+- Class weighting strength: Alpha = 0.75
+- Standardization: Enabled
+
+The initial and optimized configurations were evaluated to understand the impact of class weighting.
+
+The optimized model achieved:
+- Accuracy: 68.00%
+- Weighted F1-score: 0.6608
+- Macro F1-score: 0.3644
+- Fatal recall: 0.3150
+- Serious recall: 0.1272
+
+The confusion matrix showed that the model improved the identification of Fatal and Serious collisions compared with the majority-class baseline, although many records were still classified as Slight.
+
+#### 10.4.2 Random Forest Classifier
+
+The second model was Random Forest, selected because it can capture nonlinear relationships and interactions between features.
+
+Hyperparameter tuning was performed using validation data. Three configurations were tested, each containing 40 decision trees, with maximum depths of 8, 12, and 16.
+
+Macro F1-score was used as the main selection metric because it gives equal importance to all three severity classes.
+
+The best configuration was:
+- Number of trees: 40
+- Maximum depth: 16
+- Subsampling rate: 0.7
+- Random seed: 42
+- Class weighting strength: Alpha = 0.75
+
+The final model achieved:
+- Accuracy: 70.83%
+- Weighted F1-score: 0.6707
+- Macro F1-score: 0.3675
+- Fatal recall: 0.2372
+- Serious recall: 0.1090
+
+Random Forest achieved slightly better overall classification balance than Logistic Regression, although its ability to identify Fatal collisions was lower.
+
+### 10.5 Model Evaluation and Comparison
+
+The three approaches were evaluated on the same test dataset.
+
+| Metric | Majority Baseline | Logistic Regression | Random Forest |
+|---|---:|---:|---:|
+| Accuracy | 0.7586 | 0.6800 | 0.7083 |
+| Weighted F1 | 0.6544 | 0.6608 | 0.6707 |
+| Macro F1 | 0.2876 | 0.3644 | 0.3675 |
+| Fatal Recall | 0.0000 | 0.3150 | 0.2372 |
+| Serious Recall | 0.0000 | 0.1272 | 0.1090 |
+
+The results demonstrate that accuracy alone is not a reliable evaluation measure for this dataset.
+
+Although the majority baseline achieved the highest accuracy, it failed to identify any Fatal or Serious collisions. Both machine learning models improved minority-class detection.
+
+Random Forest achieved the highest Weighted F1 and Macro F1 scores, while Logistic Regression achieved the highest Fatal and Serious recall among the two trained models.
+
+### 10.6 Visualizations and Their Findings
+
+The notebook includes several visualizations to explain model behavior and compare performance.
+
+#### 10.6.1 Logistic Regression Performance Comparison
+
+![Logistic Regression Performance Comparison](results/mllib/lr_comparison.png)
+
+The comparison chart illustrates the effect of class weighting on Logistic Regression.
+
+The optimized model improved minority-class detection compared with the initial model. However, full inverse-frequency weighting produced excessive false-positive predictions, demonstrating the importance of selecting an appropriate weighting strength.
+
+#### 10.6.2 Impact of Class Weighting
+
+![Impact of Class Weighting](results/mllib/class_weighting_impact_on_model_performance.png)
+
+The class-weighting experiment shows how changing Alpha affects model performance.
+
+As Alpha increases, Fatal and Serious recall improve considerably, while accuracy eventually decreases. Alpha = 0.75 was selected as a compromise between overall performance and minority-class detection.
+
+#### 10.6.3 Logistic Regression Confusion Matrix
+
+![Logistic Regression Confusion Matrix](results/mllib/lr_confusion_matrix.png)
+
+The saved figure shows the **optimized Logistic Regression (alpha = 0.75) confusion matrix**, with counts rather than normalized percentages. The model correctly classified 474 Fatal, 2,965 Serious and 66,438 Slight collisions, corresponding to Fatal recall of 31.50%, Serious recall of 12.72% and Slight recall of approximately 85.23%.
+
+The earlier normalized confusion matrix for the initial fully weighted Logistic Regression (alpha = 1.0) in notebook 10 recorded approximately 63.9% Fatal, 29.8% Serious and 49.5% Slight recall. Those percentages belong to that preliminary configuration, not to the optimized model displayed here. The distinction demonstrates the trade-off between class weighting, minority-class recall and overall accuracy.
+
+#### 10.6.4 Random Forest Confusion Matrix
+
+![Random Forest Confusion Matrix](results/mllib/rf_confusion_matrix.png)
+
+The Random Forest confusion matrix shows the number of correct and incorrect predictions for each class.
+
+The model correctly classified 357 Fatal collisions, 2,540 Serious collisions, and 69,892 Slight collisions.
+
+The largest number of correct predictions belongs to the Slight category, reflecting its dominance in the dataset.
+
+#### 10.6.5 Model Comparison
+
+![Model Comparison](results/mllib/model_comparison.png)
+
+The final comparison chart demonstrates that Random Forest achieved the highest Macro F1 and Weighted F1 scores.
+
+Logistic Regression performed better in Fatal and Serious recall, making the choice between the two models dependent on the evaluation objective. It also had shorter recorded training and prediction times (7.0607 s and 0.5102 s versus 286.9030 s and 11.2952 s for Random Forest). Both models improved macro F1 over the majority baseline, but neither exceeded its accuracy.
+
+#### 10.6.6 Random Forest Feature Importance
+
+![Random Forest Feature Importance](results/mllib/rf_top_features.png)
+
+Feature importance was calculated to identify the variables that contributed most to Random Forest predictions.
+
+The leading features were:
+
+1. Speed limit
+2. Hour of collision
+3. Urban or rural area categories
+4. Light conditions
+5. Junction control
+6. Road type
+7. Junction details
+8. First road class
+
+Speed limit and hour had the highest importance values, approximately 0.106 and 0.102, respectively.
+
+These results suggest that road speed limits and collision timing are important predictive variables in the model. However, feature importance represents predictive association and does not establish causation.
+
+### 10.7 Analytical Insights
+
+The analysis produced several important findings:
+
+1. *Class imbalance is a major challenge:* Slight collisions account for approximately 75.79% of the dataset, while Fatal collisions represent only 1.47%.
+
+2. *Accuracy can be misleading:* The majority baseline achieved 75.86% accuracy but failed to identify Fatal and Serious collisions.
+
+3. *Class weighting improves minority-class detection:* Applying class weights allowed Logistic Regression to identify collisions belonging to less frequent severity categories.
+
+4. *Random Forest provides better overall classification balance:* It achieved the highest Macro F1-score (0.3675) and Weighted F1-score (0.6707).
+
+5. *Speed limit and collision timing are important predictive features:* These variables ranked highest in the Random Forest feature-importance analysis.
+
+6. *Serious collisions remain difficult to predict:* Both trained models achieved relatively low recall for this category, indicating that further improvements are necessary.
+
+### 10.8 Recommendations
+
+Based on the machine learning results, the following recommendations are proposed:
+
+1. Continue experimenting with class weighting and other imbalance-handling techniques to improve the identification of Fatal and Serious collisions.
+
+2. Include additional relevant information, such as more detailed weather, vehicle, road, and environmental characteristics, where available.
+
+3. Use Macro F1-score and class-specific recall alongside accuracy when evaluating future models.
+
+4. Consider further hyperparameter tuning and alternative classification algorithms to improve prediction performance.
+
+5. Use the identified important features to guide further investigation into road safety conditions, without treating predictive associations as proof of causation.
+
+### 10.9 Limitations
+
+Several limitations affect the results:
+
+- The dataset is highly imbalanced, making minority-class prediction difficult.
+- Both models struggle to identify Serious collisions accurately.
+- Fatal predictions have relatively low precision, meaning many predicted Fatal cases are incorrect.
+- The selected features may not capture every factor influencing collision severity.
+- Logistic Regression may not capture complex nonlinear relationships.
+- Feature importance does not establish causal relationships.
+- The test data was used in an earlier preliminary evaluation, so it is not a completely untouched final holdout. This limits the strength of generalization claims.
+
+### 10.10 Conclusion
+
+Phase 4 successfully implemented two machine learning classification algorithms using Apache Spark MLlib to predict road collision severity.
+
+The preprocessing pipeline transformed the original dataset into machine-learning-ready features, while class weighting was applied to address the imbalance between severity categories.
+
+Random Forest achieved the best overall Weighted F1 and Macro F1 scores, whereas Logistic Regression achieved better recall for Fatal and Serious collisions.
+
+The results demonstrate the importance of evaluating multiple metrics rather than relying on accuracy alone. Although both models provide useful predictive insights, further improvements in minority-class detection, feature engineering, and independent validation are required before practical deployment.
+
+The final notebook also saves the model comparison results, class-level evaluation metrics, tuning results, and feature importances for reproducibility and further analysis. The exported files are available in [`results/mllib/`](results/mllib/): [model comparison](results/mllib/model_comparison.csv), [Random Forest class metrics](results/mllib/rf_class_metrics.csv), [Random Forest tuning](results/mllib/rf_tuning.csv) and [Random Forest feature importances](results/mllib/rf_feature_importances.csv). These results are exploratory severity classification, not a validated operational prediction system or a causal explanation of crash severity.
 
 ## 11. Execution evidence and troubleshooting
 
 - The supplied notebooks preserve execution counts and outputs. The five notebooks that create Spark sessions (04, 05, 07, 08 and 10) include executed `spark.stop()` cells.
 - `logs/hadoop/` contains the original job logs, including the main runs, smoke test and no-combiner run. `logs/spark/` contains the RDD and DataFrame benchmark execution summaries.
-- `results/benchmark/` contains the combined validation, timing and scalability tables and figures.
+- `results/benchmark/` contains the combined validation, timing and scalability tables and figures. Each method's `benchmark/` directory contains its timing, performance summary, scalability, validation and environment CSVs.
+- `results/mllib/` contains the exported evaluation CSVs and all six ML figures used above.
 - `docs/hdfs_final_storage.txt` and `docs/hdfs_final_sizes.txt` document the final HDFS storage.
 - If a local path is missing, first check the notebook working directory and the configuration in Section 6.
 - For Spark setup errors, check the active kernel, PySpark version and `JAVA_HOME`. Do not mix the Spark 3.5.5 benchmark environment with the Spark 4.0.4 reproduction environment.
 - If `hadoop` or `hdfs` is not recognized, launch Jupyter from a terminal with the configured Hadoop installation on `PATH`.
+- If Hadoop reports that an output directory already exists, the notebook removes its own job-specific output directory before rerunning. For manual runs, remove only the confirmed disposable output directory using `hdfs dfs -rm -r -f -skipTrash <path>`; do not delete the project input or consolidated storage.
 - If a benchmark input fails SHA-256 validation, restore the supplied CSV files or recreate the subsets from the exact same raw snapshot using notebook 03. Do not use a newer dataset release.
 - If a reference or comparison file is missing, restore the supplied `results/` files or run the prerequisite notebooks in the order described above.
 
