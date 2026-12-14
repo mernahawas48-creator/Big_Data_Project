@@ -369,22 +369,254 @@ Therefore, the results describe performance under the tested conditions rather t
 - **Relative path errors:** make sure the notebooks remain inside the `notebooks/` directory and that the working directory is configured correctly.
 
 
-## Advanced Analytics (PySpark MLlib)
+## Advanced Analytics (Machine Learning Using PySpark MLlib)
 
-This phase focuses on predicting road collision severity using PySpark MLlib.
+## 1. Overview
 
-Two machine learning classification algorithms were implemented and compared:
-- Multinomial Logistic Regression
-- Random Forest
+The objective of Phase 4 is to apply distributed machine learning techniques using Apache Spark MLlib to predict road collision severity.
 
-The preprocessing pipeline included handling missing values, encoding categorical features, assembling feature vectors, and addressing class imbalance using class weights.
+The prediction problem is a multi-class classification task with three possible outcomes:
 
-The models were evaluated using Accuracy, Precision, Recall, Weighted F1-score, Macro F1-score, and confusion matrices.
+- *Fatal:* Collision resulting in fatal severity.
+- *Serious:* Collision resulting in serious severity.
+- *Slight:* Collision resulting in slight severity.
 
-**Main Results:**
-- Random Forest achieved a weighted F1-score of 0.6707.
-- Logistic Regression achieved a Fatal collision recall of 0.3150.
-- Random Forest achieved the highest Macro F1-score of 0.3675.
-- Class weighting improved the detection of minority severity classes compared with the majority-class baseline.
+The dataset contains *513,801 collision records*. The target distribution is highly imbalanced:
 
-The results, model comparisons, evaluation metrics, and feature importances were saved for further analysis and reporting.
+| Severity | Records | Percentage |
+|---|---:|---:|
+| Fatal | 7,553 | 1.47% |
+| Serious | 116,813 | 22.73% |
+| Slight | 389,435 | 75.79% |
+
+Because Slight collisions represent the majority of the dataset, predicting only the majority class would produce misleadingly high accuracy. Therefore, the project focuses on evaluating minority-class detection alongside overall model performance.
+
+## 2. Data Preparation and Feature Engineering
+
+Twelve input features were selected for machine learning:
+
+*Numerical features:*
+- Speed limit
+- Hour of collision
+
+*Categorical features:*
+- Road type
+- First road class
+- Junction detail
+- Junction control
+- Light conditions
+- Weather conditions
+- Road surface conditions
+- Urban or rural area
+- Month
+- Day of the week
+
+The dataset was divided using stratified sampling into approximately 80% training data and 20% testing data.
+
+- Training records: 411,034
+- Testing records: 102,767
+
+A PySpark MLlib preprocessing pipeline was developed to prepare the features:
+
+1. Median imputation was used to handle missing numerical values.
+2. StringIndexer converted categorical variables into numerical indices.
+3. OneHotEncoder transformed categorical variables into encoded vectors.
+4. VectorAssembler combined all processed variables into one feature vector.
+
+The original 12 features were transformed into a final *95-dimensional feature vector*.
+
+The preprocessing pipeline was fitted using the training data and then applied to the testing data.
+
+## 3. Handling Class Imbalance
+
+Since Fatal collisions represent only 1.47% of the dataset, class imbalance was addressed using inverse-frequency class weighting.
+
+This approach assigns higher importance to minority-class records during model training without removing or duplicating observations.
+
+Different weighting strengths (Alpha = 0, 0.25, 0.50, 0.75, and 1.00) were tested using Logistic Regression.
+
+Alpha = 0.75 was selected because it provided a reasonable balance between weighted F1-score and the detection of Fatal and Serious collisions.
+
+The experiments showed that increasing class weighting generally improved minority-class recall, although excessive weighting reduced overall accuracy.
+
+## 4. Machine Learning Models
+
+Two classification algorithms were implemented and compared.
+
+### 4.1 Multinomial Logistic Regression
+
+The first model was Multinomial Logistic Regression, configured for three-class classification.
+
+The selected configuration used:
+- Maximum iterations: 100
+- Regularization parameter: 0.01
+- Elastic Net parameter: 0.0
+- Class weighting strength: Alpha = 0.75
+- Standardization: Enabled
+
+The initial and optimized configurations were evaluated to understand the impact of class weighting.
+
+The optimized model achieved:
+- Accuracy: 68.00%
+- Weighted F1-score: 0.6608
+- Macro F1-score: 0.3644
+- Fatal recall: 0.3150
+- Serious recall: 0.1272
+
+The confusion matrix showed that the model improved the identification of Fatal and Serious collisions compared with the majority-class baseline, although many records were still classified as Slight.
+
+### 4.2 Random Forest Classifier
+
+The second model was Random Forest, selected because it can capture nonlinear relationships and interactions between features.
+
+Hyperparameter tuning was performed using validation data. Three configurations were tested, each containing 40 decision trees, with maximum depths of 8, 12, and 16.
+
+Macro F1-score was used as the main selection metric because it gives equal importance to all three severity classes.
+
+The best configuration was:
+- Number of trees: 40
+- Maximum depth: 16
+- Subsampling rate: 0.7
+- Random seed: 42
+- Class weighting strength: Alpha = 0.75
+
+The final model achieved:
+- Accuracy: 70.83%
+- Weighted F1-score: 0.6707
+- Macro F1-score: 0.3675
+- Fatal recall: 0.2372
+- Serious recall: 0.1090
+
+Random Forest achieved slightly better overall classification balance than Logistic Regression, although its ability to identify Fatal collisions was lower.
+
+## 5. Model Evaluation and Comparison
+
+The three approaches were evaluated on the same test dataset.
+
+| Metric | Majority Baseline | Logistic Regression | Random Forest |
+|---|---:|---:|---:|
+| Accuracy | 0.7586 | 0.6800 | 0.7083 |
+| Weighted F1 | 0.6544 | 0.6608 | 0.6707 |
+| Macro F1 | 0.2876 | 0.3644 | 0.3675 |
+| Fatal Recall | 0.0000 | 0.3150 | 0.2372 |
+| Serious Recall | 0.0000 | 0.1272 | 0.1090 |
+
+The results demonstrate that accuracy alone is not a reliable evaluation measure for this dataset.
+
+Although the majority baseline achieved the highest accuracy, it failed to identify any Fatal or Serious collisions. Both machine learning models improved minority-class detection.
+
+Random Forest achieved the highest Weighted F1 and Macro F1 scores, while Logistic Regression achieved the highest Fatal and Serious recall among the two trained models.
+
+## 6. Visualizations and Their Findings
+
+The notebook includes several visualizations to explain model behavior and compare performance.
+
+### 6.1 Logistic Regression Performance Comparison
+
+The comparison chart illustrates the effect of class weighting on Logistic Regression.
+
+The optimized model improved minority-class detection compared with the initial model. However, full inverse-frequency weighting produced excessive false-positive predictions, demonstrating the importance of selecting an appropriate weighting strength.
+
+### 6.2 Impact of Class Weighting
+
+The class-weighting experiment shows how changing Alpha affects model performance.
+
+As Alpha increases, Fatal and Serious recall improve considerably, while accuracy eventually decreases. Alpha = 0.75 was selected as a compromise between overall performance and minority-class detection.
+
+### 6.3 Logistic Regression Confusion Matrix
+
+The normalized confusion matrix provides a clearer view of classification performance for each actual severity class.
+
+Approximately:
+- 63.9% of Fatal collisions were correctly classified.
+- 29.8% of Serious collisions were correctly classified.
+- 49.5% of Slight collisions were correctly classified.
+
+This demonstrates the improvement achieved through class weighting, although confusion between severity categories remains significant.
+
+### 6.4 Random Forest Confusion Matrix
+
+The Random Forest confusion matrix shows the number of correct and incorrect predictions for each class.
+
+The model correctly classified 357 Fatal collisions, 2,540 Serious collisions, and 69,892 Slight collisions.
+
+The largest number of correct predictions belongs to the Slight category, reflecting its dominance in the dataset.
+
+### 6.5 Model Comparison
+
+The final comparison chart demonstrates that Random Forest achieved the highest Macro F1 and Weighted F1 scores.
+
+Logistic Regression performed better in Fatal and Serious recall, making the choice between the two models dependent on the evaluation objective.
+
+### 6.6 Random Forest Feature Importance
+
+Feature importance was calculated to identify the variables that contributed most to Random Forest predictions.
+
+The leading features were:
+
+1. Speed limit
+2. Hour of collision
+3. Urban or rural area categories
+4. Light conditions
+5. Junction control
+6. Road type
+7. Junction details
+8. First road class
+
+Speed limit and hour had the highest importance values, approximately 0.106 and 0.102, respectively.
+
+These results suggest that road speed limits and collision timing are important predictive variables in the model. However, feature importance represents predictive association and does not establish causation.
+
+## 7. Analytical Insights
+
+The analysis produced several important findings:
+
+1. *Class imbalance is a major challenge:* Slight collisions account for approximately 75.79% of the dataset, while Fatal collisions represent only 1.47%.
+
+2. *Accuracy can be misleading:* The majority baseline achieved 75.86% accuracy but failed to identify Fatal and Serious collisions.
+
+3. *Class weighting improves minority-class detection:* Applying class weights allowed Logistic Regression to identify collisions belonging to less frequent severity categories.
+
+4. *Random Forest provides better overall classification balance:* It achieved the highest Macro F1-score (0.3675) and Weighted F1-score (0.6707).
+
+5. *Speed limit and collision timing are important predictive features:* These variables ranked highest in the Random Forest feature-importance analysis.
+
+6. *Serious collisions remain difficult to predict:* Both trained models achieved relatively low recall for this category, indicating that further improvements are necessary.
+
+## 8. Recommendations
+
+Based on the machine learning results, the following recommendations are proposed:
+
+1. Continue experimenting with class weighting and other imbalance-handling techniques to improve the identification of Fatal and Serious collisions.
+
+2. Include additional relevant information, such as more detailed weather, vehicle, road, and environmental characteristics, where available.
+
+3. Use Macro F1-score and class-specific recall alongside accuracy when evaluating future models.
+
+4. Consider further hyperparameter tuning and alternative classification algorithms to improve prediction performance.
+
+5. Use the identified important features to guide further investigation into road safety conditions, without treating predictive associations as proof of causation.
+
+## 9. Limitations
+
+Several limitations affect the results:
+
+- The dataset is highly imbalanced, making minority-class prediction difficult.
+- Both models struggle to identify Serious collisions accurately.
+- Fatal predictions have relatively low precision, meaning many predicted Fatal cases are incorrect.
+- The selected features may not capture every factor influencing collision severity.
+- Logistic Regression may not capture complex nonlinear relationships.
+- Feature importance does not establish causal relationships.
+- The test data was used in an earlier preliminary evaluation, so it is not a completely untouched final holdout. This limits the strength of generalization claims.
+
+## 10. Conclusion
+
+Phase 4 successfully implemented two machine learning classification algorithms using Apache Spark MLlib to predict road collision severity.
+
+The preprocessing pipeline transformed the original dataset into machine-learning-ready features, while class weighting was applied to address the imbalance between severity categories.
+
+Random Forest achieved the best overall Weighted F1 and Macro F1 scores, whereas Logistic Regression achieved better recall for Fatal and Serious collisions.
+
+The results demonstrate the importance of evaluating multiple metrics rather than relying on accuracy alone. Although both models provide useful predictive insights, further improvements in minority-class detection, feature engineering, and independent validation are required before practical deployment.
+
+The final notebook also saves the model comparison results, class-level evaluation metrics, tuning results, and feature importances for reproducibility and further analysis.
