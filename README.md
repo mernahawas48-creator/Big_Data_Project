@@ -356,7 +356,6 @@ Therefore, the results describe performance under the tested conditions rather t
 - `results/<method>/benchmark/` - per-method `*_timings.csv`, `*_performance_summary.csv`, `*_scalability.csv`, `*_validation.csv` and `*_environment.csv`.
 - `results/dataframe/` - DataFrame processing results, benchmark tables and scalability visualization.
 - `results/benchmark/` - combined benchmark tables, correctness checks, execution time charts, scalability comparison and Hadoop combiner analysis.
-- `docs/hdfs_storage.md` - HDFS layout, commands and screenshots.
 
 ## Troubleshooting
 
