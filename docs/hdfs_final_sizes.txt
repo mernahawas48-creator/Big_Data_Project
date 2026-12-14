@@ -1,0 +1,4 @@
+﻿167.0 M  167.0 M  /bda_project/benchmark
+73.7 M   73.7 M   /bda_project/processed
+243.2 M  243.2 M  /bda_project/raw
+13.9 K   13.9 K   /bda_project/results
