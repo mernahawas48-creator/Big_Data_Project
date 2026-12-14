@@ -343,64 +343,61 @@ The DataFrame full-scope time was slightly lower than its 250K time. Runtime var
 
 ![Hadoop combiner impact](results/benchmark/hadoop_combiner_impact.png)
 
-The combiner reduced the number of records sent to the reducer and the amount of shuffled data by approximately 99.96%.
+The combiner reduced reducer input records and shuffle bytes by approximately 99.96%. The timing comparison uses one run per configuration and should not be treated as conclusive evidence of a speed improvement.
 
-The execution time was also slightly lower with the combiner. However, the timing comparison is based on one run per configuration and should not be treated as a definitive performance improvement.
+### Benchmark limitations
 
-## Benchmark Limitations
+- Hardware, operating systems, software versions and timing boundaries differ between methods.
+- Hadoop uses HDFS/YARN and includes job submission overhead; the other recorded benchmark methods use local storage.
+- Spark startup/warm-up time is recorded separately from the main processing times.
+- Samples are the first N rows, not random samples.
+- The full collision dataset is modest in size for distributed frameworks, and the Spark benchmarks use local mode.
+- The three repetitions measure variability under the tested conditions, not multi-node scaling.
 
-Several factors should be considered when interpreting the benchmark results:
+The timing and validation CSVs, logs and charts are preserved in `results/` and `logs/`. Notebook 09 rebuilds the comparison from the recorded per-method results.
 
-- The methods were executed on different machines and software environments.
-- Hadoop uses HDFS and YARN, while the other methods use local storage.
-- Spark startup and warm-up times are excluded from the measured execution times.
-- Hadoop execution times include job submission and related overhead.
-- Timing boundaries differ between the processing methods.
-- The benchmark subsets contain the first N rows rather than randomly selected records.
-- The full collisions dataset is relatively small for distributed processing frameworks.
-- Each main benchmark was repeated three times per input size.
-- The Hadoop combiner comparison was performed once per configuration.
+## 9. Exploratory findings and recommendations
 
-Therefore, the results describe performance under the tested conditions rather than an absolute ranking of the four processing methods.
+Notebook 05 contains the five analytical question results and their visualizations, interpretations and recommendations. Selected recorded findings include:
 
-## Logs and Results
+- Friday has the highest recorded collision count (85,311), and 5 PM has the highest hourly count (44,792).
+- Geographic areas differ in both severe-collision counts and proportions; the proportion ranking applies a minimum of 100 collisions.
+- Darkness without street lighting has a severe-collision proportion of 34.95%; roads with a 60 mph limit have a severe-collision proportion of 34.49%.
+- Motorcycles over 500cc have a severe proportion of 52.77% among the analysed vehicle involvements.
+- Pedestrians have a severe casualty proportion of 30.82%, and casualties aged 76+ have a severe proportion of 33.63%.
 
-- `logs/hadoop/` - one UTF-8 execution log per Hadoop job (`T1_{combiner|nocombiner}_{scope}_run{n}.log`) and the notebook log.
-- `logs/spark/` - execution logs and summaries of the PySpark RDD and DataFrame notebooks.
-- `logs/spark/t1_pyspark_dataframe.log` - DataFrame execution summary, including environment information, input verification, execution times and validation results.
-- `results/<method>/benchmark/` - per-method `*_timings.csv`, `*_performance_summary.csv`, `*_scalability.csv`, `*_validation.csv` and `*_environment.csv`.
-- `results/dataframe/` - DataFrame processing results, benchmark tables and scalability visualization.
-- `results/benchmark/` - combined benchmark tables, correctness checks, execution time charts, scalability comparison and Hadoop combiner analysis.
-- `docs/hdfs_storage.md` - HDFS layout, commands and screenshots.
+Practical recommendations in the notebook include investigating peak-hour and high-severity locations, improving lighting and pedestrian safety where warranted, and targeting road safety support at vulnerable road users.
 
-## Troubleshooting
+These are associations and proportions among recorded collisions, vehicle involvements or casualties, as appropriate. They are not exposure-adjusted crash risk estimates and do not establish causation.
 
-- **`hadoop` is not recognized in the notebook:** Jupyter was not started from a terminal where Hadoop works. Restart Jupyter from that terminal.
-- **HDFS is not reachable:** start the NameNode and DataNode first (`start-dfs`).
-- **`Output directory ... already exists`:** Hadoop refuses to overwrite. Notebook 06 deletes the directory before each run; for manual runs use `hdfs dfs -rm -r -f -skipTrash <path>`.
-- **`SHA-256 MISMATCH`:** the input differs from the one used in the Pandas benchmark. Re-create the subsets with notebook 03 or download the raw file again.
-- **Spark cannot start on Windows:** check `JAVA_HOME`, the installed Java version and the PySpark configuration. Check `HADOOP_HOME` and `winutils.exe` if required by the environment. Use Python 3.10 or 3.11 with `pyspark==3.5.5`.
-- **Benchmark reference files are missing:** run notebooks 02 and 03 or restore the required Pandas reference results.
-- **Benchmark analysis files are missing:** make sure the benchmark outputs from Pandas, Hadoop MapReduce, PySpark RDD and PySpark DataFrame are available before running notebook 09.
-- **Relative path errors:** make sure the notebooks remain inside the `notebooks/` directory and that the working directory is configured correctly.
+## 10. Advanced analytics (PySpark MLlib)
 
+Notebook 10 classifies recorded collisions into Fatal, Serious and Slight severity classes using Multinomial Logistic Regression and Random Forest. The preprocessing pipeline handles missing values, encodes categorical features and assembles feature vectors. Class weighting addresses imbalance, and the models are compared against a majority-class baseline. Both final models are evaluated on the same test data.
 
-## Advanced Analytics (PySpark MLlib)
+### Recorded model comparison
 
-This phase focuses on predicting road collision severity using PySpark MLlib.
+| Model | Accuracy | Weighted F1 | Macro F1 | Fatal recall | Serious recall |
+|---|---:|---:|---:|---:|---:|
+| Majority baseline | 0.7586 | 0.6544 | 0.2876 | 0.0000 | 0.0000 |
+| Logistic Regression (alpha = 0.75) | 0.6800 | 0.6608 | 0.3644 | 0.3150 | 0.1272 |
+| Random Forest | 0.7083 | 0.6707 | 0.3675 | 0.2372 | 0.1090 |
 
-Two machine learning classification algorithms were implemented and compared:
-- Multinomial Logistic Regression
-- Random Forest
+Random Forest has the highest recorded weighted and macro F1-scores, while Logistic Regression has higher fatal and serious recall and shorter recorded training/prediction times. Both models improve macro F1 over the majority baseline, but neither exceeds its accuracy. Serious-class recall remains low.
 
-The preprocessing pipeline included handling missing values, encoding categorical features, assembling feature vectors, and addressing class imbalance using class weights.
+The notebook includes the class-level metrics, confusion matrices, tuning results and Random Forest feature importances. The test set was used for preliminary evaluation during Logistic Regression development and is not a completely untouched holdout, as noted in the notebook. The results should therefore be treated as exploratory severity classification, not as a validated operational prediction system or a causal explanation of crash severity.
 
-The models were evaluated using Accuracy, Precision, Recall, Weighted F1-score, Macro F1-score, and confusion matrices.
+The final code cell exports `model_comparison.csv`, `rf_class_metrics.csv`, `rf_tuning.csv` and `rf_feature_importances.csv` when executed. The original exported files are not bundled separately; the recorded values and visualizations are available directly in the notebook.
 
-**Main Results:**
-- Random Forest achieved a weighted F1-score of 0.6707.
-- Logistic Regression achieved a Fatal collision recall of 0.3150.
-- Random Forest achieved the highest Macro F1-score of 0.3675.
-- Class weighting improved the detection of minority severity classes compared with the majority-class baseline.
+## 11. Execution evidence and troubleshooting
 
-The results, model comparisons, evaluation metrics, and feature importances were saved for further analysis and reporting.
+- The supplied notebooks preserve execution counts and outputs. The five notebooks that create Spark sessions (04, 05, 07, 08 and 10) include executed `spark.stop()` cells.
+- `logs/hadoop/` contains the original job logs, including the main runs, smoke test and no-combiner run. `logs/spark/` contains the RDD and DataFrame benchmark execution summaries.
+- `results/benchmark/` contains the combined validation, timing and scalability tables and figures.
+- `docs/hdfs_final_storage.txt` and `docs/hdfs_final_sizes.txt` document the final HDFS storage.
+- If a local path is missing, first check the notebook working directory and the configuration in Section 6.
+- For Spark setup errors, check the active kernel, PySpark version and `JAVA_HOME`. Do not mix the Spark 3.5.5 benchmark environment with the Spark 4.0.4 reproduction environment.
+- If `hadoop` or `hdfs` is not recognized, launch Jupyter from a terminal with the configured Hadoop installation on `PATH`.
+- If a benchmark input fails SHA-256 validation, restore the supplied CSV files or recreate the subsets from the exact same raw snapshot using notebook 03. Do not use a newer dataset release.
+- If a reference or comparison file is missing, restore the supplied `results/` files or run the prerequisite notebooks in the order described above.
+
+The saved outputs document the original execution environments. Reproducing them on another machine requires the relevant dependencies and path adjustments; execution times and some ML results may vary with the environment and data partitioning.
